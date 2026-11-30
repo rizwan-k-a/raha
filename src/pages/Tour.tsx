@@ -125,7 +125,7 @@ export function Tour() {
     <div className="tour">
       <section className="card tour-inbox" aria-labelledby="inbox-h">
         <div className="card-head"><h3 id="inbox-h"><Bell size={16} style={{ verticalAlign: -3 }} /> Your alerts right now</h3><span className="tag line num">{alerts.length}</span></div>
-        <p className="small muted" style={{ marginTop: "calc(-1 * var(--s1))", marginBottom: "var(--s2)" }}>Built from the live ward list, most urgent first.</p>
+        <p className="small muted" style={{ marginTop: "calc(-1 * var(--s1))", marginBottom: "var(--s2)" }}>Built from the live ward list, most urgent first</p>
         <LoadState error={error} loading={loading} what="your alerts" retry={reload} />
         <div className="tour-alerts">
           {alerts.map((a, i) => <a key={a.id} href={a.href} className={`tour-alert ${a.tone}`} style={{ animationDelay: `${i * 60}ms` }}>

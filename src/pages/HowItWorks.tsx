@@ -40,7 +40,7 @@ export function HowItWorks() {
     </Card>
     <div className="grid-2" style={{ marginTop: "var(--s3)" }}>
       <Card title={<><Clock3 size={16} style={{ verticalAlign: -3 }} /> The one rule that matters</>}>
-        <p>To know what a doctor or a model could have known at time <i style={{ fontStyle: "normal", fontWeight: 700 }}>t</i>, keep only facts with <code>recorded_at ≤ t</code>.</p>
+        <p>To know what a doctor or a model could have known at time <i style={{ fontStyle: "normal", fontWeight: 600 }}>t</i>, keep only facts with <code>recorded_at ≤ t</code>.</p>
         <p className="small muted" style={{ marginTop: "var(--s1)" }}>The common shortcut keeps facts with <code>event_time ≤ t</code>. That lets in a lab drawn at 2 a.m. but resulted at 9 a.m., or a diagnosis coded at discharge. The model learns from information nobody had yet, and looks better than it will be in use. The Results page measures that gap.</p>
       </Card>
       <Card title={<><GitBranch size={16} style={{ verticalAlign: -3 }} /> Who said it</>}>

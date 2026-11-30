@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Original artwork for RAHA: a loom whose threads gather into a tree of record branches.
 // The gold line is the "as of" moment: below it, what was already written down; above it, what was not yet known.
@@ -23,8 +23,17 @@ function rng(seed: number) {
 function useSweep(lo: number, hi: number, period = 16000) {
   const still = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const [t, setT] = useState(0);
+  const ref = useRef<SVGSVGElement>(null);
+  const [visible, setVisible] = useState(true);
   useEffect(() => {
-    if (still) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (still || !visible) return;
     let raf = 0, last = 0;
     const start = performance.now();
     const tick = (now: number) => {
@@ -33,16 +42,16 @@ function useSweep(lo: number, hi: number, period = 16000) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [still]);
-  if (still) return { cut: 300, t: 0, still: true };
+  }, [still, visible]);
+  if (still) return { cut: 300, t: 0, still: true, ref };
   const phase = (t % period) / period; // 0..1
   const ease = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2); // 0 → 1 → 0
-  return { cut: hi - (hi - lo) * ease, t, still: false };
+  return { cut: hi - (hi - lo) * ease, t, still: false, ref };
 }
 
 export function LoomTree() {
   const W = 560, H = 520;
-  const { cut, t, still } = useSweep(118, 404);
+  const { cut, t, still, ref } = useSweep(118, 404);
   const r = rng(7);
   const baseY = 470, trunkTop = 300;
   const warps = Array.from({ length: 13 }, (_, i) => 90 + i * 31);
@@ -63,7 +72,7 @@ export function LoomTree() {
   const known = branches.filter((b) => b.ey >= cut).length;
   const shuttle = still ? 0 : 0.5 - 0.5 * Math.cos((t / 2600) * Math.PI);
   const labelBelow = cut + 44 < baseY - 8;
-  return <svg className="loom-art" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A time loom: threads gather into a tree of record branches, and a gold line sweeps through time. Branches below the line were written down by that moment; branches above were not yet recorded.">
+  return <svg ref={ref} className="loom-art" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A time loom: threads gather into a tree of record branches, and a gold line sweeps through time. Branches below the line were written down by that moment; branches above were not yet recorded.">
     <defs>
       <clipPath id="above"><rect x="0" y="0" width={W} height={cut} /></clipPath>
       <clipPath id="below"><rect x="0" y={cut} width={W} height={H - cut} /></clipPath>
@@ -105,8 +114,8 @@ export function LoomTree() {
     <line x1="34" x2={W - 34} y1={cut} y2={cut} stroke="#C99A2E" strokeWidth="3" />
     <circle cx="34" cy={cut} r="7" fill="#C99A2E" />
     <circle cx="34" cy={cut} r="3" fill="#FBF8F1" />
-    <text x="48" y={cut - 10} fontSize="15" fontWeight="700" fill="#8C6A12" style={{ fontFamily: "var(--font-text)" }}>as of {still ? "this moment" : clock}</text>
-    <text x={W - 48} y={cut - 10} fontSize="13" fontWeight="700" textAnchor="end" fill="#2D5E45" style={{ fontFamily: "var(--font-text)", fontVariantNumeric: "tabular-nums" }}>{known} of {branches.length} known</text>
+    <text x="48" y={cut - 10} fontSize="15" fontWeight="600" fill="#7A5C0E" style={{ fontFamily: "var(--font-text)" }}>as of {still ? "this moment" : clock}</text>
+    <text x={W - 48} y={cut - 10} fontSize="13" fontWeight="600" textAnchor="end" fill="#2D5E45" style={{ fontFamily: "var(--font-text)", fontVariantNumeric: "tabular-nums" }}>{known} of {branches.length} known</text>
     {labelBelow && <>
       <text x="48" y={cut + 26} fontSize="13" fill="#4B5B51" style={{ fontFamily: "var(--font-text)" }}>written down:</text>
       <text x="48" y={cut + 44} fontSize="13" fill="#4B5B51" style={{ fontFamily: "var(--font-text)" }}>what a doctor could act on</text>
