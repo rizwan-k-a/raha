@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowLeftRight, ArrowRight, Clock3, FlaskConical, LifeBuoy, Link2, LockKeyhole, ShieldCheck, ShieldX, Stethoscope, UserRound, UsersRound,
+  ArrowLeftRight, ArrowRight, Clock3, LifeBuoy, Link2, LockKeyhole, ShieldCheck, ShieldX, Stethoscope, UserRound, UsersRound,
 } from "lucide-react";
 import { api } from "../data/api";
 import { fmt, human, useAsync, useToast, WhoTag } from "../ui/kit";
@@ -44,7 +44,7 @@ export function Landing() {
           <div><dt>Attributed statements</dt><dd className="num">{c ? c.statements.toLocaleString() : "…"}</dd></div>
           <div><dt>Sealed audit entries</dt><dd className="num">{c ? c.audit_events.toLocaleString() : "…"}</dd></div>
         </dl>
-        <p className="small muted">{c ? "Counted just now in the live database (Supabase, Mumbai)." : "Connecting to the live database…"}</p>
+        <p className="small muted">{c ? "Counted just now in the live database (Supabase, Mumbai)" : "Connecting to the live database"}</p>
       </div>
       <div className="lp-hero-art"><LoomTree /></div>
     </section>
@@ -160,7 +160,7 @@ function ChainCheck() {
     try { setR(await api.verifyChain()); } catch (e) { notify(`Could not run the check: ${(e as Error).message}`, "warn"); } finally { setBusy(false); }
   }
   return <div className="lp-stat chain">
-    <b>{r ? (r.chain_valid ? "Intact" : "Broken") : <FlaskConical size={28} />}</b>
+    <b>{r ? (r.chain_valid ? "Intact" : "Broken") : "Not run"}</b>
     <span>{r ? <>{r.events.toLocaleString()} sealed entries re-hashed from the first, {r.broken_entries} mismatched.</> : "Re-hash every audit entry in the database, right now."}</span>
     <button className="btn" onClick={() => void run()} disabled={busy}>{r?.chain_valid === false ? <ShieldX size={16} /> : <ShieldCheck size={16} />}{busy ? "Checking…" : r ? "Check again" : "Verify the chain"}</button>
   </div>;
