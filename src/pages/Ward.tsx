@@ -56,7 +56,7 @@ function Row({ s, role }: { s: StaySummary; role: Role }) {
     </td>
     <td>
       <div style={{ display: "flex", gap: 5, alignItems: "center" }}><BedDouble size={14} />{s.service ? s.service.slice(0, 48) + (s.service.length > 48 ? "…" : "") : "General admission"}</div>
-      <div className="muted num">{fmtDate(s.admit, tzFor(s.authored))}{s.open ? " · still admitted" : ` to ${fmtDate(s.discharge, tzFor(s.authored))}`}</div>
+      <div className="muted num">{fmtDate(s.admit, tzFor(s.authored))}{s.open ? " · care ongoing" : ` to ${fmtDate(s.discharge, tzFor(s.authored))}`}</div>
     </td>
     <td>
       <div>{cohortLabel(s.cohort, s.hospital_id)}</div>

@@ -11,11 +11,17 @@ const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? "sb_publishable_skPH6Ltgoz
 export const supabase = createClient(URL, KEY, { auth: { persistSession: false } });
 export const DB_LABEL = "Supabase · raha · Mumbai";
 
-async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+// A free-tier database can be slow on its first query after a quiet spell, so a read that times out is tried once more.
+async function rpc<T>(fn: string, args?: Record<string, unknown>, attempt = 0): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args ?? {});
-  if (error) throw new Error(error.message);
+  if (error) {
+    const retryable = /statement timeout|fetch failed|Failed to fetch|network/i.test(error.message);
+    if (attempt === 0 && retryable && READS.has(fn)) return rpc<T>(fn, args, 1);
+    throw new Error(error.message);
+  }
   return data as T;
 }
+const READS = new Set(["raha_overview", "raha_stays", "raha_stay", "raha_handovers", "raha_audit_tail", "raha_verify_chain"]);
 
 export const api = {
   overview: () => rpc<Overview>("raha_overview"),

@@ -346,3 +346,8 @@ INSERT INTO app.showcase (encounter_id, ord, note)
 SELECT v.enc, v.ord + 100, 'real stay' FROM (VALUES ('EH1246993',1),('EH1410514',2),('EH2531712',3),('EH2532663',4),('EH2295866',5),('EH2350685',6),('H25508812',7),('H29279905',8),('H22756440',9),('H29820177',10),('H25826145',11),('EH322045',12)) AS v(enc, ord)
 WHERE EXISTS (SELECT 1 FROM loom.encounters e WHERE e.encounter_id = v.enc)
 ON CONFLICT DO NOTHING;
+
+-- Lookup indexes for the per-stay reads above (additive).
+CREATE INDEX IF NOT EXISTS source_documents_encounter_id_idx ON loom.source_documents (encounter_id);
+CREATE INDEX IF NOT EXISTS assessments_encounter_id_idx ON loom.assessments (encounter_id);
+CREATE INDEX IF NOT EXISTS evidence_records_document_id_idx ON loom.evidence_records (document_id);
