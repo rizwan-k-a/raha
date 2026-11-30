@@ -36,7 +36,7 @@ export function Landing() {
         <p className="lede">RAHA keeps two times on every fact: when it happened and when it was written down. Doctors read a stay exactly as it stood at any moment, every statement carries its speaker, and every write is sealed in a hash chain.</p>
         <div className="btn-row lp-cta">
           <a className="btn primary lg" href="#/doctor">Open the ward list <ArrowRight size={16} /></a>
-          <a className="btn lg" href="#/panel">See the results</a>
+          <a className="btn lg" href="#/doctor/tour">New here? Take the first-shift tour</a>
         </div>
         <dl className="lp-facts">
           <div><dt>Real de-identified patients</dt><dd className="num">{c ? c.real_patients.toLocaleString() : "…"}</dd></div>
