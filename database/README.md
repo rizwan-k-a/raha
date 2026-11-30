@@ -100,3 +100,11 @@ database/
   powerbi/POWERBI.md
   EXPLAINER.md            scores, metrics, test design and results in plain words
 ```
+
+## Web app layer (Supabase)
+
+The website reads and writes the live database only through the functions in `app/app_api.sql` (schema `app` plus nine `public.raha_*` functions callable with the publishable key). It is additive: no existing table is changed.
+
+1. Build the database as above.
+2. Run `app/app_api.sql`.
+3. Optionally load the five authored Indian demonstration patients: `python authored/make_authored.py` writes `authored/authored_cases.sql`; run that file. These patients have no outcome and no split, so no model ever trains or tests on them.

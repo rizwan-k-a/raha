@@ -1,153 +1,114 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import {
-  Archive, ArrowUpRight, BadgeCheck, Bell, BookOpen, Box, BrainCircuit,
-  ChevronDown, ChevronRight, CircleAlert, ClipboardList, Clock3, Copy,
-  Database, Download, FileKey2, Filter, GitBranch, Hexagon, History,
-  KeyRound, LayoutDashboard, LockKeyhole, Menu, MoreHorizontal, Network,
-  Pause, Play, RotateCcw, Search, Settings, ShieldCheck, SlidersHorizontal,
-  Sparkles, Split, Target, Terminal, TimerReset, Stethoscope, Trash2, UserRound, X,
+  Activity, ArrowLeftRight, BookOpenText, ClipboardPen, Inbox, LayoutList, Network, ShieldCheck, Stethoscope, UserRound, UsersRound,
 } from "lucide-react";
-import { ClinicianLive, PatientLive, ResultsLive } from "./live/Live";
+import { api, DB_LABEL } from "./data/api";
+import { ToastProvider, useAsync } from "./ui/kit";
+import { Landing } from "./pages/Landing";
+import { PatientPage } from "./pages/Patient";
+import { Ward } from "./pages/Ward";
+import { RecordPage } from "./pages/Record";
+import { Results } from "./pages/Results";
+import { Integrity } from "./pages/Integrity";
+import { HowItWorks } from "./pages/HowItWorks";
+import { Mark } from "./pages/Art";
 
-type Route = "doctor" | "patient" | "results" | "command" | "yggdrasil" | "loom" | "nexus" | "cases" | "evidence" | "source" | "review" | "pruning" | "archive" | "vault" | "integrity" | "permissions" | "audit";
-type Status = "verified" | "review" | "uncertain" | "suppressed";
-type Evidence = { id: string; type: string; title: string; statement: string; source: string; date: string; status: Status; confidence: number; color: string };
-
-const evidence: Evidence[] = [
-  { id: "EV-2026-000184", type: "CLINICAL NOTE", title: "Initial presentation", statement: "Reports sustained low mood, anhedonia, and disrupted sleep across the preceding six weeks.", source: "INTAKE / 14 JAN 2024", date: "14 JAN 2024", status: "verified", confidence: 96, color: "#34d399" },
-  { id: "EV-2026-000185", type: "PATIENT VOICE", title: "Sleep disturbance", statement: "I wake at 03:00 most nights and cannot return to sleep. It has been like this since November.", source: "PATIENT PORTAL / 18 JAN 2024", date: "18 JAN 2024", status: "review", confidence: 88, color: "#f59e0b" },
-  { id: "EV-2026-000186", type: "CLINICAL NOTE", title: "Medication response", statement: "Partial response noted after titration; daytime rumination remains prominent.", source: "FOLLOW-UP / 22 FEB 2024", date: "22 FEB 2024", status: "verified", confidence: 94, color: "#34d399" },
-  { id: "EV-2026-000187", type: "HISTORICAL", title: "Prior episode", statement: "Patient describes a comparable period during final year of university, approximately 2018.", source: "HISTORY / 22 FEB 2024", date: "22 FEB 2024", status: "uncertain", confidence: 64, color: "#06b6d4" },
-  { id: "EV-2026-000188", type: "SCREENING", title: "Risk screen", statement: "No current intent or plan disclosed. Protective factors documented in the encounter.", source: "RISK FORM / 01 MAR 2024", date: "01 MAR 2024", status: "verified", confidence: 99, color: "#34d399" },
-  { id: "EV-2026-000189", type: "CLINICAL NOTE", title: "Improved activation", statement: "Engagement and morning activation improved; residual fatigue remains present.", source: "FOLLOW-UP / 19 APR 2024", date: "19 APR 2024", status: "verified", confidence: 91, color: "#34d399" },
-  { id: "EV-2026-000190", type: "PATIENT VOICE", title: "Family context", statement: "Workload increased after a team restructure. Patient links this to worsening concentration.", source: "PORTAL / 02 MAY 2024", date: "02 MAY 2024", status: "review", confidence: 77, color: "#f59e0b" },
-  { id: "EV-2026-000191", type: "SYSTEM", title: "Suppressed interpretation", statement: "Seasonal pattern hypothesis is retained in archive pending further observation.", source: "REVIEW / 11 JUN 2024", date: "11 JUN 2024", status: "suppressed", confidence: 58, color: "#52665d" },
+export type Role = "patient" | "doctor" | "incoming" | "panel";
+export const ROLES: { id: Role; label: string; icon: ComponentType<{ size?: number }>; home: string }[] = [
+  { id: "patient", label: "Patient", icon: UserRound, home: "#/patient" },
+  { id: "doctor", label: "Doctor on shift", icon: Stethoscope, home: "#/doctor" },
+  { id: "incoming", label: "Incoming doctor", icon: ArrowLeftRight, home: "#/incoming" },
+  { id: "panel", label: "Review panel", icon: UsersRound, home: "#/panel" },
 ];
 
-type NavItem = readonly [Route, string, typeof LayoutDashboard];
-type NavGroup = { label: string; items: readonly NavItem[] };
+type NavItem = { href: string; label: string; icon: ComponentType<{ size?: number }> };
+const NAV: Record<Role, NavItem[]> = {
+  patient: [
+    { href: "#/patient", label: "Check in", icon: ClipboardPen },
+    { href: "#/patient/record", label: "What I have shared", icon: BookOpenText },
+  ],
+  doctor: [{ href: "#/doctor", label: "Ward list", icon: LayoutList }],
+  incoming: [{ href: "#/incoming", label: "Handovers waiting", icon: Inbox }],
+  panel: [
+    { href: "#/panel", label: "Results", icon: Activity },
+    { href: "#/panel/integrity", label: "Integrity", icon: ShieldCheck },
+    { href: "#/panel/how", label: "How it works", icon: Network },
+  ],
+};
 
-const navGroups: readonly NavGroup[] = [
-  { label: "LIVE RECORD (REAL DATA)", items: [["doctor", "Doctor view", Stethoscope], ["patient", "Patient view", UserRound], ["results", "Results", Target]] },
-  { label: "TEMPORAL OPERATIONS", items: [["command", "Command centre", LayoutDashboard], ["yggdrasil", "Yggdrasil explorer", GitBranch], ["loom", "Temporal loom", Clock3], ["nexus", "Nexus observatory", Network]] },
-  { label: "CLINICAL DOSSIERS", items: [["cases", "Case directory", ClipboardList], ["evidence", "Evidence workspace", BrainCircuit], ["source", "Source explorer", BookOpen], ["review", "Review console", BadgeCheck]] },
-  { label: "LIFECYCLE MANAGEMENT", items: [["pruning", "Pruning chamber", Split], ["archive", "Historical archive", Archive]] },
-  { label: "SOVEREIGN SECURITY", items: [["vault", "Sovereign vault", LockKeyhole], ["integrity", "Integrity observatory", ShieldCheck], ["permissions", "Access permissions", KeyRound], ["audit", "Audit trail", History]] },
-] as const;
-
-const statusLabel: Record<Status, string> = { verified: "VERIFIED", review: "IN REVIEW", uncertain: "UNCERTAIN", suppressed: "SUPPRESSED" };
-const statusClass: Record<Status, string> = { verified: "status-verified", review: "status-review", uncertain: "status-uncertain", suppressed: "status-suppressed" };
-
-function IconButton({ label, children, onClick, active = false }: { label: string; children: React.ReactNode; onClick?: () => void; active?: boolean }) {
-  return <button className={`icon-button ${active ? "is-active" : ""}`} aria-label={label} title={label} onClick={onClick}>{children}</button>;
+// Names the demo uses for the two doctors; editable in the side rail and kept in this browser only.
+export function useDoctorNames() {
+  const read = (k: string, d: string) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
+  const [onShift, setOnShift] = useState(() => read("raha.onShift", "Dr Kavya Rao"));
+  const [incoming, setIncoming] = useState(() => read("raha.incoming", "Dr Samuel Fernandes"));
+  useEffect(() => { try { localStorage.setItem("raha.onShift", onShift); localStorage.setItem("raha.incoming", incoming); } catch { /* private mode */ } }, [onShift, incoming]);
+  return { onShift, setOnShift, incoming, setIncoming };
 }
 
-function App() {
-  const [route, setRoute] = useState<Route>("doctor");
-  const [selectedId, setSelectedId] = useState(evidence[0].id);
-  const [query, setQuery] = useState("");
-  const [toast, setToast] = useState("");
-  const [mobileNav, setMobileNav] = useState(false);
-  const [expanded, setExpanded] = useState<string[]>(["root", "clinical"]);
-  const selected = evidence.find((item) => item.id === selectedId) ?? evidence[0];
-  const filtered = useMemo(() => evidence.filter((item) => `${item.title} ${item.statement} ${item.type}`.toLowerCase().includes(query.toLowerCase())), [query]);
-
-  const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(""), 2600); };
-  const navigate = (next: Route) => { setRoute(next); setMobileNav(false); };
-  const reset = () => { setQuery(""); setSelectedId(evidence[0].id); setRoute("command"); notify("Demo state restored to baseline"); };
-
-  return <div className="app-shell">
-    <aside className={`sidebar ${mobileNav ? "open" : ""}`}>
-      <div className="brand-lockup"><div className="brand-mark"><Hexagon size={20} strokeWidth={1.5} /></div><div><strong>RAHA</strong><span>RECORD ATTRIBUTION<br />& HEALTH ARCHITECTURE</span></div></div>
-      <div className="case-chip"><span className="live-dot" /> CASE ACTIVE <strong>RA-0427</strong><small>LONGITUDINAL / SYNTHETIC</small></div>
-      <nav className="side-nav">
-        {navGroups.map((group) => <div className="nav-group" key={group.label}><span className="nav-label">{group.label}</span>{group.items.map(([id, label, Icon]) => <button key={id} className={`nav-item ${route === id ? "active" : ""}`} onClick={() => navigate(id as Route)}><Icon size={16} /><span>{label}</span>{route === id && <ChevronRight size={13} className="nav-chevron" />}</button>)}</div>)}
-      </nav>
-      <div className="sidebar-bottom"><button className="nav-item" onClick={() => notify("System configuration is available in this demo")}><Settings size={16} /><span>System configuration</span></button><button className="nav-item" onClick={reset}><RotateCcw size={16} /><span>Reset demonstration</span></button><div className="operator"><div className="avatar">AK</div><div><strong>Alex Kim</strong><span>CLINICAL REVIEWER</span></div><MoreHorizontal size={16} /></div></div>
-    </aside>
-    <main className="main">
-      <header className="topbar"><button className="mobile-menu" onClick={() => setMobileNav(!mobileNav)}><Menu size={20} /></button><div className="crumbs"><span>RAHA / CASE RA-0427</span><ChevronRight size={13} /><strong>{labelForRoute(route)}</strong></div><div className="top-actions"><div className="header-search"><Search size={15} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search archive..." /></div><IconButton label="Notifications" onClick={() => notify("No new integrity alerts")}><Bell size={17} /></IconButton><div className="sync-state"><span className="live-dot" /> LOCAL DEMO <small>SYNCED 09:42:18</small></div></div></header>
-      <div className="page-scroll"><RouteView route={route} selected={selected} filtered={filtered} selectedId={selectedId} setSelectedId={setSelectedId} setRoute={navigate} notify={notify} expanded={expanded} setExpanded={setExpanded} />
-      </div>
-    </main>
-    {toast && <div className="toast"><BadgeCheck size={17} />{toast}</div>}
-  </div>;
+function useHash() {
+  const [hash, setHash] = useState(() => window.location.hash || "#/");
+  useEffect(() => {
+    const on = () => { setHash(window.location.hash || "#/"); window.scrollTo({ top: 0 }); };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return hash;
 }
 
-function labelForRoute(route: Route) {
-  for (const group of navGroups) {
-    const match = group.items.find(([id]) => id === route);
-    if (match) return match[1];
-  }
-  return "Command centre";
+function roleOf(hash: string): Role | null {
+  const head = hash.replace(/^#\//, "").split("/")[0];
+  return (["patient", "doctor", "incoming", "panel"] as Role[]).includes(head as Role) ? (head as Role) : null;
 }
 
-function RouteView({ route, selected, filtered, selectedId, setSelectedId, setRoute, notify, expanded, setExpanded }: { route: Route; selected: Evidence; filtered: Evidence[]; selectedId: string; setSelectedId: (id: string) => void; setRoute: (route: Route) => void; notify: (message: string) => void; expanded: string[]; setExpanded: (value: string[]) => void }) {
-  if (route === "doctor") return <ClinicianLive notify={notify} />;
-  if (route === "patient") return <PatientLive notify={notify} />;
-  if (route === "results") return <ResultsLive />;
-  if (route === "command") return <Command setRoute={setRoute} notify={notify} />;
-  if (route === "yggdrasil") return <Yggdrasil selected={selected} selectedId={selectedId} setSelectedId={setSelectedId} query={filtered.length} notify={notify} expanded={expanded} setExpanded={setExpanded} />;
-  if (route === "loom") return <Loom selected={selected} setSelectedId={setSelectedId} notify={notify} />;
-  if (route === "nexus") return <Nexus selected={selected} notify={notify} />;
-  if (route === "cases") return <Cases setRoute={setRoute} notify={notify} />;
-  if (route === "evidence" || route === "source" || route === "review") return <EvidencePage mode={route} selected={selected} filtered={filtered} selectedId={selectedId} setSelectedId={setSelectedId} notify={notify} />;
-  if (route === "pruning") return <Pruning notify={notify} />;
-  if (route === "archive") return <ArchivePage notify={notify} />;
-  return <VaultPage route={route} notify={notify} />;
+function Status() {
+  const { data, error, loading } = useAsync(() => api.overview(), []);
+  if (error) return <span className="status"><i className="dot err" />Database unreachable</span>;
+  if (loading || !data) return <span className="status"><i className="dot off" />Connecting to {DB_LABEL}</span>;
+  return <span className="status" title={`Audit chain head ${data.head?.hash ?? ""}`}><i className="dot" />Live · {DB_LABEL} · {data.counts.real_patients.toLocaleString()} real patients</span>;
 }
 
-function PageHeader({ title, description, actions }: { title: string; description: string; actions?: React.ReactNode }) {
-  return <div className="page-header"><div><div className="eyebrow"><span className="eyebrow-line" />TEMPORAL WORKSTATION / 09:42 UTC</div><h1>{title}</h1><p>{description}</p></div><div className="page-header-actions">{actions}</div></div>;
+export default function App() {
+  const hash = useHash();
+  const role = roleOf(hash);
+  const names = useDoctorNames();
+  const parts = hash.replace(/^#\//, "").split("/");
+
+  let page;
+  if (!role) page = <Landing />;
+  else if (role === "patient") page = <PatientPage view={parts[1] === "record" ? "record" : "checkin"} />;
+  else if (role === "doctor" || role === "incoming") page = parts[1] === "stay" && parts[2]
+    ? <RecordPage encounter={decodeURIComponent(parts[2])} role={role} names={names} />
+    : <Ward role={role} />;
+  else page = parts[1] === "integrity" ? <Integrity /> : parts[1] === "how" ? <HowItWorks /> : <Results />;
+
+  return <ToastProvider>
+    <div className="shell">
+      <header className="topbar">
+        <a className="brand" href="#/" aria-label="RAHA home"><Mark size={30} /><b>RAHA</b><span>Record Attribution and Health Architecture</span></a>
+        <nav className="roles" aria-label="Switch user">
+          {ROLES.map((r) => <button key={r.id} aria-pressed={role === r.id} onClick={() => { window.location.hash = r.home; }}>
+            <r.icon size={15} />{r.label}</button>)}
+        </nav>
+        <Status />
+      </header>
+      {role ? <div className="body">
+        <aside className="rail">
+          <div><h4>{ROLES.find((r) => r.id === role)?.label}</h4>
+            <nav>{NAV[role].map((n) => {
+              const current = hash === n.href || (n.href !== `#/${role}` && hash.startsWith(n.href)) || (n.href === `#/${role}` && hash.startsWith(`#/${role}/stay`));
+              return <a key={n.href} href={n.href} aria-current={current ? "page" : undefined}><n.icon size={16} />{n.label}</a>;
+            })}</nav>
+          </div>
+          {(role === "doctor" || role === "incoming") && <div className="who">
+            <div className="field"><label htmlFor="n1">Doctor on shift</label><input id="n1" type="text" value={names.onShift} onChange={(e) => names.setOnShift(e.target.value)} /></div>
+            <div className="field" style={{ marginTop: 8 }}><label htmlFor="n2">Incoming doctor</label><input id="n2" type="text" value={names.incoming} onChange={(e) => names.setIncoming(e.target.value)} /></div>
+            <p className="small muted" style={{ marginTop: 8 }}>Names go into the sealed handover. Demo sign-in only.</p>
+          </div>}
+          {role === "patient" && <div className="who">Patients see only their own record. This demo lets you pick one of the five authored patients.</div>}
+          {role === "panel" && <div className="who">Everything on these pages is read live from the database.</div>}
+        </aside>
+        <main id="main">{page}</main>
+      </div> : <main id="main" style={{ margin: "0 auto" }}>{page}</main>}
+    </div>
+  </ToastProvider>;
 }
-function Button({ children, onClick, variant = "secondary", disabled = false }: { children: React.ReactNode; onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void; variant?: "primary" | "secondary" | "quiet" | "danger"; disabled?: boolean }) { return <button className={`button ${variant}`} onClick={onClick} disabled={disabled}>{children}</button>; }
-function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) { return <section className={`panel ${className}`}>{children}</section>; }
-function PanelHead({ title, meta, children }: { title: string; meta?: string; children?: React.ReactNode }) { return <div className="panel-head"><div><h2>{title}</h2>{meta && <span>{meta}</span>}</div><div>{children}</div></div>; }
-
-function Command({ setRoute, notify }: { setRoute: (route: Route) => void; notify: (message: string) => void }) {
-  return <div className="content"><PageHeader title="Command centre" description="A single, deterministic view of the RA-0427 longitudinal evidence environment." actions={<><Button onClick={() => notify("Evidence brief exported as a local JSON snapshot")}><Download size={15} />Export brief</Button><Button variant="primary" onClick={() => setRoute("yggdrasil")}><GitBranch size={15} />Open Yggdrasil</Button></>} />
-    <div className="alert-strip"><CircleAlert size={17} /><div><strong>2 review decisions require attention</strong><span>Evidence relationship confidence has changed since the last archive checkpoint.</span></div><Button variant="quiet" onClick={() => setRoute("review")}>Review queue <ArrowUpRight size={14} /></Button></div>
-    <div className="metric-grid"><Metric label="Evidence objects" value="20" delta="+3 this cycle" icon={<BrainCircuit />} tone="green" /><Metric label="Nexus points" value="03" delta="1 requires review" icon={<Network />} tone="gold" /><Metric label="Branch depth" value="04" delta="12 active paths" icon={<GitBranch />} tone="cyan" /><Metric label="Integrity score" value="99.98%" delta="All hashes aligned" icon={<ShieldCheck />} tone="green" /></div>
-    <div className="dashboard-grid"><Panel className="loom-preview"><PanelHead title="Yggdrasil / live topology" meta="18 ACTIVE NODES"><Button variant="quiet" onClick={() => setRoute("yggdrasil")}>Expand <ArrowUpRight size={14} /></Button></PanelHead><TreeArt /></Panel><Panel><PanelHead title="Temporal pulse" meta="JAN — JUN 2024"><Button variant="quiet" onClick={() => setRoute("loom")}>Open loom <ArrowUpRight size={14} /></Button></PanelHead><MiniChart /></Panel><Panel className="activity-panel"><PanelHead title="Recent audit events" meta="LOCAL LOG"><Button variant="quiet" onClick={() => setRoute("audit")}>Full trail</Button></PanelHead><Activity /></Panel><Panel className="case-summary"><PanelHead title="Case dossier" meta="RA-0427"><Button variant="quiet" onClick={() => setRoute("cases")}>Directory</Button></PanelHead><div className="case-id">RA-0427 <span className="status-verified">ACTIVE</span></div><p>Longitudinal mood and activation trajectory. Synthetic demonstration case with a complete evidence chain.</p><div className="data-rows"><div><span>CASE OWNER</span><strong>Dr. M. Okafor</strong></div><div><span>LAST CHECKPOINT</span><strong>11 JUN 2024 / v1.8</strong></div><div><span>SEALED SOURCES</span><strong>05 / 05</strong></div></div></Panel></div>
-  </div>;
-}
-function Metric({ label, value, delta, icon, tone }: { label: string; value: string; delta: string; icon: React.ReactNode; tone: string }) { return <div className={`metric metric-${tone}`}><div className="metric-icon">{icon}</div><span>{label}</span><strong>{value}</strong><small>{delta}</small></div>; }
-function TreeArt() { return <div className="tree-art"><svg viewBox="0 0 760 260" role="img" aria-label="Abstract Yggdrasil evidence topology"><path className="tree-root" d="M380 235 C360 180 385 130 380 78 M380 160 C285 148 220 107 142 62 M380 141 C471 128 533 84 636 49 M380 185 C282 181 181 169 68 142 M380 180 C475 176 594 154 705 119 M380 110 C340 81 330 51 324 20 M380 102 C421 72 452 38 473 15" /><g className="nodes">{[[380,78],[142,62],[636,49],[68,142],[705,119],[324,20],[473,15],[220,107],[533,84],[285,148],[471,128]].map(([x,y], i) => <circle key={i} cx={x} cy={y} r={i === 0 ? 9 : 6} className={i === 0 ? "node-core" : i % 3 === 0 ? "node-gold" : "node-active"} />)}</g></svg><div className="tree-legend"><span><i className="dot green" />active evidence</span><span><i className="dot gold" />nexus intersection</span><span><i className="dot cyan" />historical</span></div></div>; }
-function MiniChart() { return <div className="mini-chart"><svg viewBox="0 0 500 150" preserveAspectRatio="none"><path className="chart-fill" d="M0 114 C32 110 39 85 72 91 S105 121 130 88 S166 68 193 82 S223 91 250 62 S285 96 312 77 S352 51 380 69 S414 51 440 38 S473 64 500 26 L500 150 L0 150Z" /><path className="chart-line" d="M0 114 C32 110 39 85 72 91 S105 121 130 88 S166 68 193 82 S223 91 250 62 S285 96 312 77 S352 51 380 69 S414 51 440 38 S473 64 500 26" /></svg><div className="chart-labels"><span>JAN</span><span>FEB</span><span>MAR</span><span>APR</span><span>MAY</span><span>JUN</span></div></div>; }
-function Activity() { return <div className="activity-list">{[["09:42:18", "Integrity checkpoint sealed", "SYSTEM / HASH ALIGNED"], ["09:35:04", "EV-2026-000185 moved to review", "A. KIM / MANUAL ACTION"], ["YESTERDAY", "Nexus N-003 rationale updated", "A. KIM / NOTE ADDED"], ["10 JUN", "Archive v1.8 created", "SYSTEM / LIFECYCLE"]].map(([time, title, meta]) => <div className="activity-row" key={title}><time>{time}</time><div><strong>{title}</strong><span>{meta}</span></div><BadgeCheck size={15} /></div>)}</div>; }
-
-function Yggdrasil({ selected, selectedId, setSelectedId, query, notify, expanded, setExpanded }: { selected: Evidence; selectedId: string; setSelectedId: (id: string) => void; query: number; notify: (message: string) => void; expanded: string[]; setExpanded: (value: string[]) => void }) {
-  const toggle = (id: string) => setExpanded(expanded.includes(id) ? expanded.filter((item) => item !== id) : [...expanded, id]);
-  return <div className="content"><PageHeader title="Yggdrasil explorer" description="Branching evidence topology across four temporal periods. Select a node to inspect its provenance." actions={<><Button onClick={() => notify("Topology fit to viewport")}><Target size={15} />Fit topology</Button><Button variant="primary" onClick={() => notify("New branch simulation opened")}>+ New branch</Button></>} /><div className="workspace-grid"><Panel className="graph-panel"><PanelHead title="ACTIVE TOPOLOGY" meta={`${query} MATCHING OBJECTS`}><div className="panel-tools"><IconButton label="Filter nodes" onClick={() => notify("Filters applied: all evidence")}><Filter size={15} /></IconButton><IconButton label="Zoom in" onClick={() => notify("Zoom 110%")}><span className="zoom-label">+</span></IconButton><IconButton label="Zoom out" onClick={() => notify("Zoom 90%")}><span className="zoom-label">−</span></IconButton></div></PanelHead><div className="graph-canvas"><div className="graph-grid" /><svg viewBox="0 0 800 520"><path className="graph-branch" d="M395 480 C395 420 400 355 398 292 C396 220 360 170 260 121 M397 318 C480 270 535 212 634 172 M398 390 C300 355 184 337 103 273 M400 230 C446 171 478 115 495 44 M398 292 C480 294 594 315 716 270 M260 121 C195 94 143 84 77 103 M634 172 C686 140 725 98 752 43" /><path className="graph-branch dim" d="M103 273 C83 228 68 184 77 103 M716 270 C730 227 748 191 752 43" />{[[398,292,"EV-2026-000184"],[260,121,"EV-2026-000185"],[634,172,"EV-2026-000186"],[103,273,"EV-2026-000187"],[495,44,"EV-2026-000188"],[716,270,"EV-2026-000189"],[77,103,"EV-2026-000190"],[752,43,"EV-2026-000191"]].map(([x,y,id], i) => <g key={id} className={`graph-node ${selectedId === id ? "selected" : ""}`} onClick={() => setSelectedId(id as string)}><circle cx={x} cy={y} r={selectedId === id ? 14 : 9} /><circle cx={x} cy={y} r="3" /><text x={(x as number) + 16} y={(y as number) + 4}>{String(id).slice(-6)}</text>{i === 0 && <text x={(x as number) - 25} y={(y as number) - 22} className="node-tag">ROOT / ACTIVE</text>}</g>)}</svg><div className="canvas-status"><span><i className="dot green" />LIVE PATH</span><span>ZOOM 100%</span><span>11 NODES / 07 EDGES</span></div></div></Panel><Panel className="inspector"><PanelHead title="Evidence inspector" meta="SELECTED OBJECT"><IconButton label="Open evidence workspace" onClick={() => notify("Evidence workspace is the next view")}><ArrowUpRight size={15} /></IconButton></PanelHead><div className="inspector-id"><span className="status-verified">{selected.type}</span><code>{selected.id}</code></div><h3>{selected.title}</h3><p className="statement">“{selected.statement}”</p><div className="confidence"><div><span>EXTRACTION CONFIDENCE</span><strong>{selected.confidence}%</strong></div><div className="confidence-bar"><i style={{ width: `${selected.confidence}%`, background: selected.color }} /></div></div><div className="data-rows"><div><span>SOURCE</span><strong>{selected.source}</strong></div><div><span>TEMPORAL STATUS</span><strong className={statusClass[selected.status]}>{statusLabel[selected.status]}</strong></div><div><span>HASH REFERENCE</span><strong className="mono">sha256:4d8e...a91c</strong></div></div><div className="inspector-actions"><Button variant="primary" onClick={() => notify(`${selected.id} opened in evidence workspace`)}>Inspect evidence</Button><Button onClick={() => notify("Relationship composer opened")}>Create relationship</Button></div></Panel></div><Panel className="branch-list"><PanelHead title="Branch register" meta="LIFECYCLE STATE"><Button variant="quiet" onClick={() => notify("Branch register exported")}><Download size={14} />Export</Button></PanelHead>{[["root", "ROOT / PRESENTATION", "8 objects", "ACTIVE"], ["clinical", "CLINICAL TRAJECTORY", "6 objects", "ACTIVE"], ["context", "CONTEXTUAL FACTORS", "4 objects", "REVIEW"], ["historical", "HISTORICAL RECALL", "2 objects", "ARCHIVED"]].map(([id, title, count, status]) => <div className="branch-row" key={id}><button onClick={() => toggle(id)} className="branch-toggle">{expanded.includes(id) ? <ChevronDown size={16} /> : <ChevronRight size={16} />}<GitBranch size={15} /><strong>{title}</strong><span>{count}</span><em className={status === "ACTIVE" ? "status-verified" : "status-uncertain"}>{status}</em></button></div>)}</Panel></div>;
-}
-
-function Loom({ selected, setSelectedId, notify }: { selected: Evidence; setSelectedId: (id: string) => void; notify: (message: string) => void }) { return <div className="content"><PageHeader title="Temporal loom" description="Deterministic chronology with precision markers for documented and inferred time." actions={<><Button onClick={() => notify("Timeline centered on selected period")}><Target size={15} />Center selection</Button><Button variant="primary" onClick={() => notify("Temporal export prepared")}><Download size={15} />Export loom</Button></>} /><Panel className="loom-panel"><PanelHead title="LONGITUDINAL EVENT REGISTER" meta="JAN — JUN 2024"><div className="panel-tools"><Button variant="quiet" onClick={() => notify("All periods visible")}>ALL PERIODS</Button><Button variant="quiet" onClick={() => notify("Precision filter active")}>PRECISION <ChevronDown size={13} /></Button></div></PanelHead><div className="timeline"><div className="timeline-axis" />{[["14 JAN", "01", "Baseline presentation", "Initial symptoms and intake narrative established.", "EV-2026-000184"], ["22 FEB", "02", "Response checkpoint", "Partial response after titration; rumination persists.", "EV-2026-000186"], ["01 MAR", "03", "Risk screen", "No current intent or plan disclosed.", "EV-2026-000188"], ["19 APR", "04", "Activation shift", "Morning activation improves; fatigue remains.", "EV-2026-000189"], ["11 JUN", "05", "Archive checkpoint", "Seasonal hypothesis suppressed pending observation.", "EV-2026-000191"]].map(([date, no, title, text, id], i) => <button className={`timeline-event ${selected.id === id ? "selected" : ""}`} key={id} onClick={() => setSelectedId(id)}><span className="timeline-dot">{no}</span><time>{date} / 2024</time><div><h3>{title}</h3><p>{text}</p><small>{id} <span className="status-verified">VERIFIED CHAIN</span></small></div><ChevronRight size={16} /></button>)}</div></Panel><div className="timeline-footer"><span><i className="dot green" />documented date</span><span><i className="dot cyan" />historical reference</span><span><i className="dot gold" />inferred precision</span><div className="footer-spacer" /><Button variant="quiet" onClick={() => notify(`Selected: ${selected.id}`)}>Open selected evidence <ArrowUpRight size={14} /></Button></div></div>; }
-
-function Nexus({ selected, notify }: { selected: Evidence; notify: (message: string) => void }) { return <div className="content"><PageHeader title="Nexus observatory" description="Intersections where source statements converge, diverge, or require clinical review." actions={<Button variant="primary" onClick={() => notify("Nexus report exported")}><Download size={15} />Export observatory</Button>} /><div className="nexus-layout"><Panel className="nexus-list"><PanelHead title="NEXUS REGISTER" meta="03 ACTIVE INTERSECTIONS"><div className="filter-chip"><Filter size={14} /> ALL</div></PanelHead>{[["N-001", "Sleep onset / timeline", "CONVERGENCE", "3 sources", "verified"], ["N-002", "Activation / medication", "SUPPORT", "4 sources", "verified"], ["N-003", "Seasonal pattern", "DISCREPANCY", "2 sources", "review"]].map(([id, title, kind, count, state], i) => <button className={`nexus-row ${i === 0 ? "selected" : ""}`} key={id} onClick={() => notify(`${id} selected in comparison view`)}><div className="nexus-symbol"><Network size={16} /></div><div><strong>{id} / {title}</strong><span>{kind} · {count}</span></div><em className={state === "verified" ? "status-verified" : "status-review"}>{state === "verified" ? "ALIGNED" : "REVIEW"}</em><ChevronRight size={15} /></button>)}</Panel><Panel className="compare-panel"><PanelHead title="Source comparison" meta="N-001 / SLEEP ONSET"><Button variant="quiet" onClick={() => notify("Comparison copied to clipboard")}><Copy size={14} />Copy</Button></PanelHead><div className="compare-meta"><span className="status-verified">CONVERGENCE</span><strong>Two timelines describe one recurring disruption.</strong></div><div className="quote-grid"><article><div><span>SOURCE A / EV-2026-000184</span><span className="status-verified">VERIFIED</span></div><blockquote>“Disrupted sleep across the preceding six weeks.”</blockquote><small>DOCUMENTED / 14 JAN 2024</small></article><article><div><span>SOURCE B / EV-2026-000185</span><span className="status-review">REVIEW</span></div><blockquote>“I wake at 03:00 most nights... since November.”</blockquote><small>PATIENT VOICE / 18 JAN 2024</small></article></div><div className="rationale"><label htmlFor="rationale">REVIEW RATIONALE <span>OPTIONAL</span></label><textarea id="rationale" placeholder="Add a rationale to the audit trail..." defaultValue="Consistent temporal direction; patient-reported onset predates intake." /><div className="rationale-actions"><Button onClick={() => notify("Rationale saved to local audit trail")}>Save rationale</Button><Button variant="primary" onClick={() => notify("Nexus N-001 marked as reviewed")}><BadgeCheck size={14} />Mark reviewed</Button></div></div></Panel></div></div>; }
-
-function Cases({ setRoute, notify }: { setRoute: (route: Route) => void; notify: (message: string) => void }) { return <div className="content"><PageHeader title="Case directory" description="Synthetic longitudinal dossiers available in this local demonstration." actions={<><Button onClick={() => notify("Case directory exported")}><Download size={15} />Export directory</Button><Button variant="primary" onClick={() => notify("New case form opened")}>+ New case</Button></>} /><Panel><PanelHead title="ACTIVE DOSSIERS" meta="01 CASE"><div className="header-search compact"><Search size={15} /><input placeholder="Filter cases..." /></div></PanelHead><div className="case-table"><div className="table-head"><span>CASE ID</span><span>DESCRIPTION</span><span>OWNER</span><span>STATUS</span><span>UPDATED</span><span /></div><button className="case-table-row" onClick={() => setRoute("yggdrasil")}><code>RA-0427</code><div><strong>Longitudinal mood and activation trajectory</strong><span>5 sources · 20 evidence objects · 3 Nexus points</span></div><span>Dr. M. Okafor</span><span className="status-verified">ACTIVE</span><span>11 JUN 2024</span><ChevronRight size={16} /></button></div></Panel></div>; }
-
-function EvidencePage({ mode, selected, filtered, selectedId, setSelectedId, notify }: { mode: "evidence" | "source" | "review"; selected: Evidence; filtered: Evidence[]; selectedId: string; setSelectedId: (id: string) => void; notify: (message: string) => void }) { const title = mode === "source" ? "Source explorer" : mode === "review" ? "Review console" : "Evidence workspace"; return <div className="content"><PageHeader title={title} description={mode === "review" ? "Resolve uncertain relationships and record rationale without mutating source material." : "One shared evidence register across provenance, semantics, temporal data and integrity."} actions={<Button variant="primary" onClick={() => notify(mode === "review" ? "Review queue refreshed" : "Evidence workspace exported")}><Download size={15} />Export view</Button>} /><div className="evidence-layout"><Panel className="evidence-list"><PanelHead title="EVIDENCE REGISTER" meta={`${filtered.length} OBJECTS`}><IconButton label="Filter evidence" onClick={() => notify("Evidence filters available")}><SlidersHorizontal size={15} /></IconButton></PanelHead><div className="register-search"><Search size={15} /><input placeholder="Search evidence..." /></div>{filtered.map((item) => <button key={item.id} className={`evidence-row ${selectedId === item.id ? "selected" : ""}`} onClick={() => setSelectedId(item.id)}><span className="evidence-pip" style={{ background: item.color }} /><div><code>{item.id}</code><strong>{item.title}</strong><small>{item.type} · {item.date}</small></div><span className={statusClass[item.status]}>{statusLabel[item.status]}</span></button>)}</Panel><Panel className="evidence-detail"><PanelHead title="Evidence object" meta={selected.id}><Button variant="quiet" onClick={() => notify("Evidence permalink copied")}><Copy size={14} />Copy ID</Button></PanelHead><div className="detail-top"><span className={statusClass[selected.status]}>{statusLabel[selected.status]}</span><span className="type-label">{selected.type}</span><span className="confidence-label">CONFIDENCE {selected.confidence}%</span></div><h2>{selected.title}</h2><p className="detail-statement">“{selected.statement}”</p><div className="detail-section"><h3>Provenance</h3><div className="provenance"><div><span>SOURCE DOCUMENT</span><strong>{selected.source}</strong></div><div><span>DOCUMENTATION TIME</span><strong>{selected.date} / 09:14</strong></div><div><span>HASH REFERENCE</span><strong className="mono">sha256:4d8e9b0a...a91c</strong></div></div></div><div className="detail-section"><h3>Clinical semantics</h3><div className="semantic-tags"><span>SUBJECT / PATIENT</span><span>ASSERTION / POSITIVE</span><span>DOMAIN / SLEEP</span><span>TEMPORAL / RELATIVE</span></div></div><div className="detail-actions"><Button variant="danger" onClick={() => notify(`${selected.id} queued for pruning review`)}><Split size={14} />Prune interpretation</Button><Button variant="primary" onClick={() => notify(`${selected.id} review saved`)}><BadgeCheck size={14} />Save review</Button></div></Panel></div></div>; }
-
-function Pruning({ notify }: { notify: (message: string) => void }) { return <div className="content"><PageHeader title="Pruning chamber" description="Controlled lifecycle operations. Suppression hides an interpretation; it never deletes source evidence." actions={<Button onClick={() => notify("Pruning protocol exported")}><Download size={15} />Export protocol</Button>} /><div className="pruning-grid"><Panel><PanelHead title="CANDIDATE INTERPRETATIONS" meta="03 QUEUED"><Button variant="quiet" onClick={() => notify("Queue sorted by confidence")}>SORT <ChevronDown size={13} /></Button></PanelHead>{[["Seasonal pattern hypothesis", "N-003", "58%", "LOW CONFIDENCE", "review"], ["Sleep onset attribution", "EV-2026-000185", "88%", "PATIENT VOICE", "verified"], ["Contextual stressor link", "N-002", "77%", "SUPPORTED", "review"]].map(([title, id, confidence, type, status], i) => <div className={`prune-row ${i === 0 ? "selected" : ""}`} key={id}><div className="prune-check"><input type="checkbox" defaultChecked={i === 0} /></div><div><strong>{title}</strong><span>{id} · {type}</span></div><em className={status === "verified" ? "status-verified" : "status-review"}>{confidence}</em><ChevronRight size={15} /></div>)}<div className="prune-footer"><span>1 interpretation selected</span><Button variant="danger" onClick={() => notify("Confirmation required before suppression")}>Preview operation</Button></div></Panel><Panel className="prune-preview"><PanelHead title="Operation preview" meta="NON-DESTRUCTIVE"><ShieldCheck size={18} /></PanelHead><div className="preview-icon"><Split size={22} /></div><h2>Suppress selected interpretation?</h2><p>The seasonal pattern hypothesis will leave the active topology and remain available in the Historical Archive. No source evidence will be deleted.</p><div className="data-rows"><div><span>RESULTING STATE</span><strong className="status-suppressed">SUPPRESSED</strong></div><div><span>AUDIT EVENT</span><strong>CREATED AUTOMATICALLY</strong></div><div><span>RESTORATION</span><strong>AVAILABLE AS NEW VERSION</strong></div></div><Button variant="danger" onClick={() => notify("Interpretation suppressed; archive event created")}><Trash2 size={14} />Confirm suppression</Button></Panel></div></div>; }
-
-function ArchivePage({ notify }: { notify: (message: string) => void }) { return <div className="content"><PageHeader title="Historical archive" description="Preserved states, prior interpretations, and version reconstruction checkpoints." actions={<Button variant="primary" onClick={() => notify("Archive index exported")}><Download size={15} />Export archive</Button>} /><Panel><PanelHead title="ARCHIVE REGISTER" meta="04 PRESERVED RECORDS"><div className="filter-chip"><Archive size={14} /> PRESERVED ONLY</div></PanelHead><div className="archive-list">{[["v1.8", "11 JUN 2024", "Seasonal hypothesis suppressed", "SYSTEM CHECKPOINT", "sha256:4d8e...a91c"], ["v1.7", "02 MAY 2024", "Contextual factors branch updated", "A. KIM / REVIEW", "sha256:88c2...0d72"], ["v1.4", "19 APR 2024", "Activation shift documented", "DR. OKAFOR / NOTE", "sha256:12ab...f403"], ["v1.0", "14 JAN 2024", "Initial presentation baseline", "SYSTEM / INGESTION", "sha256:9c00...441a"]].map(([version, date, title, actor, hash]) => <button className="archive-row" key={version} onClick={() => notify(`${version} selected for reconstruction`)}><div className="archive-version">{version}</div><div><strong>{title}</strong><span>{date} · {actor}</span></div><code>{hash}</code><Button variant="quiet" onClick={(event) => { event?.stopPropagation(); notify(`${version} comparison opened`); }}>Compare</Button><ChevronRight size={16} /></button>)}</div></Panel></div>; }
-
-function VaultPage({ route, notify }: { route: Route; notify: (message: string) => void }) {
-  const info: Record<string, [string, string, React.ReactNode]> = {
-    vault: ["Sovereign vault", "Local cryptographic representation for synthetic evidence workflows.", <LockKeyhole />],
-    integrity: ["Integrity observatory", "Verify the relationship between local records, hashes, and preserved checkpoints.", <ShieldCheck />],
-    permissions: ["Access permissions", "Role-based access representation for a local demonstration environment.", <KeyRound />],
-    audit: ["Audit trail", "Immutable-looking local event history for the current synthetic case.", <History />],
-  };
-  const [title, description, icon] = info[route];
-  const operations: Array<[string, typeof FileKey2, string]> = [
-    ["Create demo key", FileKey2, "Generate a synthetic browser-side identity"],
-    ["Verify integrity", ShieldCheck, "Compare 20 evidence hashes against checkpoint"],
-    ["Manage permissions", UserRound, "Update reviewer role capabilities"],
-    ["Inspect audit trail", History, "Review every local state transition"],
-  ];
-  return <div className="content"><PageHeader title={title} description={description} actions={<Button variant="primary" onClick={() => notify(route === "vault" ? "Key rotation simulation complete" : "Report exported locally")}><Download size={15} />Export report</Button>} /><div className="vault-grid"><Panel className="vault-hero"><PanelHead title={route === "vault" ? "KEY REGISTRY" : route.toUpperCase()} meta="SIMULATED / LOCAL ONLY">{icon}</PanelHead><div className="vault-status"><div className="vault-seal">{route === "vault" ? <KeyRound size={30} /> : <ShieldCheck size={30} />}</div><div><span className="status-verified">DEMO INTEGRITY VERIFIED</span><h2>{route === "vault" ? "Sovereign keyring is aligned" : "All local references are aligned"}</h2><p>These are browser-side demonstrations only. No production keys, patient data, or external services are connected.</p></div></div><div className="key-card"><div><span>ACTIVE FINGERPRINT</span><code>RAHA:4D8E-9B0A-A91C</code></div><div><span>VERSION</span><strong>KEY-03</strong></div><div><span>STATUS</span><strong className="status-verified">SEALED</strong></div><Button onClick={() => notify("Rotation requires confirmation in production; demo completed")}>Rotate key <RotateCcw size={14} /></Button></div></Panel><Panel><PanelHead title="OPERATIONS" meta="AVAILABLE IN DEMO" /><div className="operation-list">{operations.map(([label, Icon, desc]) => <button className="operation-row" key={label} onClick={() => notify(`${label} operation opened`)}><div className="operation-icon"><Icon size={17} /></div><div><strong>{label}</strong><span>{desc}</span></div><ArrowUpRight size={15} /></button>)}</div></Panel></div><div className="vault-disclaimer"><CircleAlert size={15} /><span>SIMULATION NOTICE: Cryptographic labels and key operations are illustrative and scoped to this frontend prototype.</span></div></div>;
-}
-
-export default App;
