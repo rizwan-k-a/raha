@@ -5,10 +5,11 @@ import {
   Database, Download, FileKey2, Filter, GitBranch, Hexagon, History,
   KeyRound, LayoutDashboard, LockKeyhole, Menu, MoreHorizontal, Network,
   Pause, Play, RotateCcw, Search, Settings, ShieldCheck, SlidersHorizontal,
-  Sparkles, Split, Target, Terminal, TimerReset, Trash2, UserRound, X,
+  Sparkles, Split, Target, Terminal, TimerReset, Stethoscope, Trash2, UserRound, X,
 } from "lucide-react";
+import { ClinicianLive, PatientLive, ResultsLive } from "./live/Live";
 
-type Route = "command" | "yggdrasil" | "loom" | "nexus" | "cases" | "evidence" | "source" | "review" | "pruning" | "archive" | "vault" | "integrity" | "permissions" | "audit";
+type Route = "doctor" | "patient" | "results" | "command" | "yggdrasil" | "loom" | "nexus" | "cases" | "evidence" | "source" | "review" | "pruning" | "archive" | "vault" | "integrity" | "permissions" | "audit";
 type Status = "verified" | "review" | "uncertain" | "suppressed";
 type Evidence = { id: string; type: string; title: string; statement: string; source: string; date: string; status: Status; confidence: number; color: string };
 
@@ -27,6 +28,7 @@ type NavItem = readonly [Route, string, typeof LayoutDashboard];
 type NavGroup = { label: string; items: readonly NavItem[] };
 
 const navGroups: readonly NavGroup[] = [
+  { label: "LIVE RECORD (REAL DATA)", items: [["doctor", "Doctor view", Stethoscope], ["patient", "Patient view", UserRound], ["results", "Results", Target]] },
   { label: "TEMPORAL OPERATIONS", items: [["command", "Command centre", LayoutDashboard], ["yggdrasil", "Yggdrasil explorer", GitBranch], ["loom", "Temporal loom", Clock3], ["nexus", "Nexus observatory", Network]] },
   { label: "CLINICAL DOSSIERS", items: [["cases", "Case directory", ClipboardList], ["evidence", "Evidence workspace", BrainCircuit], ["source", "Source explorer", BookOpen], ["review", "Review console", BadgeCheck]] },
   { label: "LIFECYCLE MANAGEMENT", items: [["pruning", "Pruning chamber", Split], ["archive", "Historical archive", Archive]] },
@@ -41,7 +43,7 @@ function IconButton({ label, children, onClick, active = false }: { label: strin
 }
 
 function App() {
-  const [route, setRoute] = useState<Route>("command");
+  const [route, setRoute] = useState<Route>("doctor");
   const [selectedId, setSelectedId] = useState(evidence[0].id);
   const [query, setQuery] = useState("");
   const [toast, setToast] = useState("");
@@ -81,6 +83,9 @@ function labelForRoute(route: Route) {
 }
 
 function RouteView({ route, selected, filtered, selectedId, setSelectedId, setRoute, notify, expanded, setExpanded }: { route: Route; selected: Evidence; filtered: Evidence[]; selectedId: string; setSelectedId: (id: string) => void; setRoute: (route: Route) => void; notify: (message: string) => void; expanded: string[]; setExpanded: (value: string[]) => void }) {
+  if (route === "doctor") return <ClinicianLive notify={notify} />;
+  if (route === "patient") return <PatientLive notify={notify} />;
+  if (route === "results") return <ResultsLive />;
   if (route === "command") return <Command setRoute={setRoute} notify={notify} />;
   if (route === "yggdrasil") return <Yggdrasil selected={selected} selectedId={selectedId} setSelectedId={setSelectedId} query={filtered.length} notify={notify} expanded={expanded} setExpanded={setExpanded} />;
   if (route === "loom") return <Loom selected={selected} setSelectedId={setSelectedId} notify={notify} />;
