@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from "react";
 import {
-  Activity, ArrowLeftRight, BookOpenText, ClipboardPen, Inbox, LayoutList, Network, ShieldCheck, Stethoscope, UserRound, UsersRound,
+  Activity, ArrowLeftRight, Award, BookOpenText, ClipboardPen, Inbox, LayoutList, Network, ShieldCheck, Stethoscope, UserRound, UsersRound,
 } from "lucide-react";
 import { api, DB_LABEL } from "./data/api";
 import { ToastProvider, useAsync } from "./ui/kit";
@@ -11,6 +11,7 @@ import { RecordPage } from "./pages/Record";
 import { Results } from "./pages/Results";
 import { Integrity } from "./pages/Integrity";
 import { HowItWorks } from "./pages/HowItWorks";
+import { Tour } from "./pages/Tour";
 import { Mark } from "./pages/Art";
 
 export type Role = "patient" | "doctor" | "incoming" | "panel";
@@ -27,7 +28,10 @@ const NAV: Record<Role, NavItem[]> = {
     { href: "#/patient", label: "Check in", icon: ClipboardPen },
     { href: "#/patient/record", label: "What I have shared", icon: BookOpenText },
   ],
-  doctor: [{ href: "#/doctor", label: "Ward list", icon: LayoutList }],
+  doctor: [
+    { href: "#/doctor", label: "Ward list", icon: LayoutList },
+    { href: "#/doctor/tour", label: "First shift tour", icon: Award },
+  ],
   incoming: [{ href: "#/incoming", label: "Handovers waiting", icon: Inbox }],
   panel: [
     { href: "#/panel", label: "Results", icon: Activity },
@@ -76,6 +80,7 @@ export default function App() {
   let page;
   if (!role) page = <Landing />;
   else if (role === "patient") page = <PatientPage view={parts[1] === "record" ? "record" : "checkin"} />;
+  else if (role === "doctor" && parts[1] === "tour") page = <Tour />;
   else if (role === "doctor" || role === "incoming") page = parts[1] === "stay" && parts[2]
     ? <RecordPage encounter={decodeURIComponent(parts[2])} role={role} names={names} />
     : <Ward role={role} />;
