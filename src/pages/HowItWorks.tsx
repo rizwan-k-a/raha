@@ -38,14 +38,14 @@ export function HowItWorks() {
         </div>)}
       </div>
     </Card>
-    <div className="grid-2" style={{ marginTop: 21 }}>
+    <div className="grid-2" style={{ marginTop: "var(--s3)" }}>
       <Card title={<><Clock3 size={16} style={{ verticalAlign: -3 }} /> The one rule that matters</>}>
         <p>To know what a doctor or a model could have known at time <i style={{ fontStyle: "normal", fontWeight: 700 }}>t</i>, keep only facts with <code>recorded_at ≤ t</code>.</p>
-        <p className="small muted" style={{ marginTop: 8 }}>The common shortcut keeps facts with <code>event_time ≤ t</code>. That lets in a lab drawn at 2 a.m. but resulted at 9 a.m., or a diagnosis coded at discharge. The model learns from information nobody had yet, and looks better than it will be in use. The Results page measures that gap.</p>
+        <p className="small muted" style={{ marginTop: "var(--s1)" }}>The common shortcut keeps facts with <code>event_time ≤ t</code>. That lets in a lab drawn at 2 a.m. but resulted at 9 a.m., or a diagnosis coded at discharge. The model learns from information nobody had yet, and looks better than it will be in use. The Results page measures that gap.</p>
       </Card>
       <Card title={<><GitBranch size={16} style={{ verticalAlign: -3 }} /> Who said it</>}>
         <p>A patient's denial, a relative's worry and an AI summary are not the same evidence as a clinician's observation. RAHA stores the speaker with every statement and shows it in colour wherever the statement appears.</p>
-        <p className="small muted" style={{ marginTop: 8 }}>When a statement is wrong, it is not edited. A new statement corrects it, and a link records why. Both stay visible.</p>
+        <p className="small muted" style={{ marginTop: "var(--s1)" }}>When a statement is wrong, it is not edited. A new statement corrects it, and a link records why. Both stay visible.</p>
       </Card>
       <Card title={<><Database size={16} style={{ verticalAlign: -3 }} /> Stack</>}>
         <div className="rows small">

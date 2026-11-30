@@ -76,7 +76,7 @@ export function Results() {
 
       <Card title="Locked test set, opened once" sub={cohort === "eicu" ? "Whole hospitals the model never saw. 95% intervals from 1,000 patient-level bootstrap resamples." : "Patients the model never saw. 95% intervals from 1,000 patient-level bootstrap resamples."}>
         <Forest rows={rows.filter((r) => r.split === "held_out_test" && r.metric === "auroc" && r.model === model)} />
-        <p className="small muted" style={{ marginTop: 13 }}>The test sets are small ({design.held_out_test ?? "see design"}), so the intervals are wide and overlap. Read them as direction, not a ranking. The cross-validated gap above is the sharper measure.</p>
+        <p className="small muted" style={{ marginTop: "var(--s2)" }}>The test sets are small ({design.held_out_test ?? "see design"}), so the intervals are wide and overlap. Read them as direction, not a ranking. The cross-validated gap above is the sharper measure.</p>
       </Card>
 
       <div className="grid-2">
@@ -91,7 +91,7 @@ export function Results() {
             <div>Documents for real stays are linked by a stated rule from MTSamples and Counsel Chat, because the demos hold no notes. They are labelled as linked wherever they appear.</div>
             <div>The five authored Indian cases are for the walk-through only. They have no outcome and no split, so no model ever sees them.</div>
           </div>
-          <div className="notice gold" style={{ marginTop: 13 }}><CircleAlert size={16} /><div>Not for clinical use. A research prototype for a final-year review.</div></div>
+          <div className="notice gold" style={{ marginTop: "var(--s2)" }}><CircleAlert size={16} /><div>Not for clinical use. A research prototype for a final-year review.</div></div>
         </Card>
       </div>
     </div>}

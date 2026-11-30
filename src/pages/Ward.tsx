@@ -39,7 +39,7 @@ export function Ward({ role }: { role: Role }) {
         <thead><tr><th>Patient</th><th>Stay</th><th>Source and split</th><th style={{ minWidth: 144 }}>Recording across the stay</th><th>Flags</th><th>Handover</th></tr></thead>
         <tbody>
           {rows.map((s) => <Row key={s.encounter_id} s={s} role={role} />)}
-          {!rows.length && <tr><td colSpan={6} className="muted" style={{ padding: 21 }}>Nothing here right now.{incoming && " When the doctor on shift hands over a stay, it appears in this list."}</td></tr>}
+          {!rows.length && <tr><td colSpan={6} className="muted" style={{ padding: "var(--s3)" }}>Nothing here right now.{incoming && " When the doctor on shift hands over a stay, it appears in this list."}</td></tr>}
         </tbody>
       </table>
     </div>}
@@ -55,7 +55,7 @@ function Row({ s, role }: { s: StaySummary; role: Role }) {
       <div className="muted">{s.authored ? `${s.age} · ${s.sex} · ${s.city}` : `${s.patient_id} · ${s.sex}, ${s.age ?? "age unknown"}`}</div>
     </td>
     <td>
-      <div style={{ display: "flex", gap: 5, alignItems: "center" }}><BedDouble size={14} />{s.service ? s.service.slice(0, 48) + (s.service.length > 48 ? "…" : "") : "General admission"}</div>
+      <div style={{ display: "flex", gap: "var(--s-1)", alignItems: "center" }}><BedDouble size={14} />{s.service ? s.service.slice(0, 48) + (s.service.length > 48 ? "…" : "") : "General admission"}</div>
       <div className="muted num">{fmtDate(s.admit, tzFor(s.authored))}{s.open ? " · care ongoing" : ` to ${fmtDate(s.discharge, tzFor(s.authored))}`}</div>
     </td>
     <td>

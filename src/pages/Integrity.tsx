@@ -43,7 +43,7 @@ export function Integrity() {
       <div className="card stat gold"><b className="num">{(c.handovers ?? 0).toLocaleString()}</b><span>handovers sealed from this website</span></div>
     </div>}
 
-    <div className="split" style={{ marginTop: 21 }}>
+    <div className="split" style={{ marginTop: "var(--s3)" }}>
       <Card title="Latest entries" sub="Fetched live, then re-checked here in your browser with the Web Crypto API."
         actions={<>
           <button className="btn" onClick={() => void checkHere()} disabled={!rows.length}><ShieldCheck size={16} />Check in browser</button>
@@ -51,7 +51,7 @@ export function Integrity() {
           {tampered !== null && <button className="btn" onClick={() => tail.reload()}><RotateCcw size={16} />Restore</button>}
         </>}>
         <LoadState error={tail.error} loading={tail.loading} what="the audit trail" retry={tail.reload} />
-        {bad && <div className={`notice ${bad.length ? "red" : "green"}`} style={{ marginBottom: 13 }}>
+        {bad && <div className={`notice ${bad.length ? "red" : "green"}`} style={{ marginBottom: "var(--s2)" }}>
           {bad.length ? <ShieldX size={16} /> : <ShieldCheck size={16} />}
           <div>{bad.length ? <><b>{bad.length} entr{bad.length === 1 ? "y does" : "ies do"} not match.</b> Entry {bad.join(", ")} no longer hashes to its stored seal. Only this browser's copy was changed; the database refuses edits.</> : <><b>All {rows.length} entries check out.</b> Each hash matches its contents and links to the one before.</>}</div>
         </div>}
@@ -69,7 +69,7 @@ export function Integrity() {
       <div className="stack">
         <Card title="Check the whole chain" sub="Runs svault.chain_status inside the database: every entry, from the first.">
           <button className="btn primary" onClick={() => void checkAll()} disabled={busy}><ShieldCheck size={16} />{busy ? "Checking…" : "Verify every entry"}</button>
-          {full && <div className={`notice ${full.chain_valid ? "green" : "red"}`} style={{ marginTop: 13 }}>
+          {full && <div className={`notice ${full.chain_valid ? "green" : "red"}`} style={{ marginTop: "var(--s2)" }}>
             {full.chain_valid ? <ShieldCheck size={16} /> : <ShieldX size={16} />}
             <div><b>{full.chain_valid ? "Intact." : "Broken."}</b> {full.events.toLocaleString()} entries, {full.broken_entries} mismatched. Head {short(full.head_hash, 16)}. Checked {fmt(full.checked_at)} UTC.</div>
           </div>}
