@@ -1,0 +1,146 @@
+table_schema,table_name,column_name,kind,source_id,source_field,rule,description
+loom,patients,patient_id,derived,mimic_iv_demo_fhir,Patient.identifier,"""P"" + MIMIC subject_id, or ""E"" + eICU uniquepid",RAHA patient key
+loom,patients,mimic_subject_id,sourced,mimic_iv_demo_fhir,Patient.identifier,copied,MIMIC-IV subject_id
+loom,patients,sex,sourced,mimic_iv_demo_fhir,Patient.gender,copied,Administrative sex
+loom,patients,birth_year,derived,mimic_iv_demo_fhir,Patient.birthDate,MIMIC: year of the shifted birth date; eICU: admission year minus published age (> 89 taken as 90),Year of birth (MIMIC dates are shifted into the future for privacy)
+loom,patients,race,sourced,mimic_iv_demo_fhir,us-core-race,copied,Race as recorded
+loom,patients,ethnicity,sourced,mimic_iv_demo_fhir,us-core-ethnicity,copied,Ethnicity as recorded
+loom,patients,marital_status,sourced,mimic_iv_demo_fhir,Patient.maritalStatus,copied,Marital status code
+loom,patients,deceased_date,sourced,mimic_iv_demo_fhir,Patient.deceasedDateTime,copied (date only),"Date of death, if any"
+loom,patients,first_seen_at,derived,mimic_iv_demo_fhir,Encounter.period.start,earliest encounter start,First contact with the hospital
+loom,patients,source_dataset,derived,,,constant,Dataset the row came from
+loom,clinicians,user_id,filled,raha_build,,fixed list in build.py,Author key
+loom,clinicians,display_name,filled,raha_build,,"neutral labels, no real people",Author label
+loom,clinicians,job_title,filled,raha_build,,fixed list,Role of the author
+loom,clinicians,actor_type,filled,raha_build,,fixed list,"clinician, ai_system, patient or system"
+loom,encounters,encounter_id,derived,mimic_iv_demo_fhir,Encounter.identifier,H/ED/ICU prefix + hadm_id or stay_id,Encounter key
+loom,encounters,patient_id,derived,mimic_iv_demo_fhir,Encounter.subject,mapped to RAHA patient key,Patient
+loom,encounters,origin,derived,mimic_iv_demo_fhir,resource file,"hosp, ed or icu by FHIR file",Kind of encounter
+loom,encounters,class_code,sourced,mimic_iv_demo_fhir,Encounter.class,copied,"EMER, OBSENC, AMB, SS, ACUTE"
+loom,encounters,service,sourced,mimic_iv_demo_fhir,Encounter.serviceType,copied,"Hospital service (MED, SURG, ...)"
+loom,encounters,start_time,sourced,mimic_iv_demo_fhir,Encounter.period.start,"MIMIC Encounter.period.start; eICU hospital admission = filled calendar date + sourced time of day, ICU admission from sourced offsets",Admission / arrival time
+loom,encounters,end_time,sourced,mimic_iv_demo_fhir,Encounter.period.end,copied,Discharge / departure time
+loom,encounters,discharge_disposition,sourced,mimic_iv_demo_fhir,Encounter.hospitalization.dischargeDisposition,copied,Where the patient went
+loom,encounters,part_of,derived,mimic_iv_demo_fhir,Encounter.partOf,mapped to RAHA encounter key,Parent hospital stay for ED and ICU stays
+loom,encounters,recorded_at,derived,mimic_iv_demo_fhir,Encounter.period.start,registration is recorded at arrival,Recorded time
+loom,encounters,source_dataset,derived,,,constant,Dataset the row came from
+loom,diagnoses,diagnosis_id,sourced,mimic_iv_demo_fhir,Condition.id,copied,Diagnosis key
+loom,diagnoses,patient_id,derived,mimic_iv_demo_fhir,Condition.subject,mapped,Patient
+loom,diagnoses,encounter_id,derived,mimic_iv_demo_fhir,Condition.encounter,mapped,Encounter the code belongs to
+loom,diagnoses,code_system,derived,mimic_iv_demo_fhir,Condition.code.system,icd9 or icd10,Code system
+loom,diagnoses,code,sourced,mimic_iv_demo_fhir,Condition.code,copied,ICD code
+loom,diagnoses,display,sourced,mimic_iv_demo_fhir,Condition.code.display,copied,ICD description
+loom,diagnoses,psych_group,derived,mimic_iv_demo_fhir,Condition.code,ICD prefix rules in build.py (PSYCH_RULES),"Psychiatric group, NULL if not psychiatric"
+loom,diagnoses,event_time,derived,mimic_iv_demo_fhir,Encounter.period.start,encounter start (MIMIC) or ICU admission (eICU): condition present during the stay,Event time
+loom,diagnoses,recorded_at,derived,mimic_iv_demo_fhir,Encounter.period.end,"MIMIC: encounter end (codes assigned at discharge); eICU: diagnosisoffset, the time the diagnosis was entered",Recorded time
+loom,diagnoses,source_dataset,derived,,,constant,Dataset the row came from
+loom,observations,obs_id,sourced,mimic_iv_demo_fhir,Observation.id,copied (+component index for ED blood pressure),Observation key
+loom,observations,patient_id,derived,mimic_iv_demo_fhir,Observation.subject,mapped,Patient
+loom,observations,encounter_id,derived,mimic_iv_demo_fhir,Observation.encounter,mapped; NULL for outpatient labs,Encounter
+loom,observations,origin,derived,mimic_iv_demo_fhir,resource file,"lab, chart (vital signs and GCS only) or ed_vital",Kind of observation
+loom,observations,code,sourced,mimic_iv_demo_fhir,Observation.code,copied,MIMIC itemid or LOINC
+loom,observations,display,sourced,mimic_iv_demo_fhir,Observation.code.display,copied,Test or sign name
+loom,observations,value_num,sourced,mimic_iv_demo_fhir,Observation.valueQuantity.value,copied,Numeric result
+loom,observations,value_text,sourced,mimic_iv_demo_fhir,Observation.valueString,copied,Text result
+loom,observations,unit,sourced,mimic_iv_demo_fhir,Observation.valueQuantity.unit,copied,Unit
+loom,observations,ref_low,sourced,mimic_iv_demo_fhir,Observation.referenceRange.low,copied,Lower reference limit
+loom,observations,ref_high,sourced,mimic_iv_demo_fhir,Observation.referenceRange.high,copied,Upper reference limit
+loom,observations,is_abnormal,derived,mimic_iv_demo_fhir,value and reference range,"value outside [ref_low, ref_high]",Abnormal flag
+loom,observations,event_time,sourced,mimic_iv_demo_fhir,Observation.effectiveDateTime (charttime),MIMIC charttime; eICU labresultoffset or nursingchartoffset added to the ICU admission time,When the sample was taken or the sign observed
+loom,observations,recorded_at,sourced,mimic_iv_demo_fhir,Observation.issued (storetime),"MIMIC storetime (ED vitals: event time); eICU labresultrevisedoffset or nursingchartentryoffset, never earlier than the event",When the result entered the record
+loom,observations,recording_lag_min,derived,mimic_iv_demo_fhir,,recorded_at - event_time in minutes,How late the system learned the result
+loom,observations,source_dataset,derived,,,constant,Dataset the row came from
+loom,medications,med_id,sourced,mimic_iv_demo_fhir,MedicationRequest.id,copied,Order key
+loom,medications,patient_id,derived,mimic_iv_demo_fhir,MedicationRequest.subject,mapped,Patient
+loom,medications,encounter_id,derived,mimic_iv_demo_fhir,MedicationRequest.encounter,mapped,Encounter
+loom,medications,medication_name,sourced,mimic_iv_demo_fhir,Medication.identifier (name),copied,Drug name
+loom,medications,route,sourced,mimic_iv_demo_fhir,dosageInstruction.route,copied,Route
+loom,medications,drug_class,derived,mimic_iv_demo_fhir,medication name,name patterns in build.py (DRUG_CLASSES),"Psychotropic class, NULL otherwise"
+loom,medications,event_time,sourced,mimic_iv_demo_fhir,dispenseRequest.validityPeriod.start,MIMIC validity start or authoredOn; eICU drugstartoffset,Planned start
+loom,medications,recorded_at,sourced,mimic_iv_demo_fhir,MedicationRequest.authoredOn,MIMIC authoredOn; eICU drugorderoffset (cancelled orders excluded),When the order was written
+loom,medications,source_dataset,derived,,,constant,Dataset the row came from
+loom,source_documents,document_id,filled,raha_build,,sequential D00001...,Document key
+loom,source_documents,patient_id,linked,mimic_iv_demo_fhir,,see link_rule,Patient the document is attached to
+loom,source_documents,encounter_id,linked,mimic_iv_demo_fhir,,one note per hospital stay; statements for 60% of psychiatric stays,Encounter
+loom,source_documents,document_type,derived,,,"psychiatric_note if the patient has a psychiatric diagnosis, else clinical_note; statements, AI summaries, addenda by type",Document type
+loom,source_documents,title,linked,mtsamples,sample_name + medical_specialty,copied for notes; question title for statements; fixed text for filled rows,Title
+loom,source_documents,author_id,filled,raha_build,,"random clinician of the right role, seed 2026",Author
+loom,source_documents,author_actor_type,derived,,,from the author,"clinician, patient or ai_system"
+loom,source_documents,event_time,filled,raha_build,,"notes: stay start + U(0.5 h, 12 h); statements: stay start + U(0, 6 h)",Moment the document describes
+loom,source_documents,recorded_at,filled,raha_build,,"notes: event + lognormal lag (median 3 h; 15% signed late, median 2 days); statements: + 2 to 30 min; addenda: + 0.5 to 10 days",When it was signed into the record
+loom,source_documents,content_text,linked,mtsamples,transcription / questionText,copied unchanged from MTSamples or Counsel Chat; filled for ai_summary and addendum rows (source_dataset = raha_build),Full text
+loom,source_documents,content_sha256,derived,,,SHA-256 of content_text at insert,Integrity hash
+loom,source_documents,source_dataset,derived,,,"mtsamples, counsel_chat or raha_build",Where the text came from
+loom,source_documents,source_ref,sourced,mtsamples,row index / questionID,copied,Row in the source dataset
+loom,source_documents,link_rule,derived,,,written by build.py,Why this text was attached to this patient
+loom,assessments,assessment_id,filled,raha_build,,sequential A00001...,Assessment key
+loom,assessments,patient_id,linked,mimic_iv_demo_fhir,,see link_rule,Patient
+loom,assessments,encounter_id,linked,mimic_iv_demo_fhir,,every psychiatric stay and 30% of other stays,Encounter
+loom,assessments,instrument,derived,,,PHQ-9 or GAD-7,Questionnaire
+loom,assessments,item_scores,linked,nhanes_2017_2018,DPQ010-DPQ090,PHQ-9: copied from one NHANES respondent; GAD-7: filled,Item answers 0-3
+loom,assessments,total_score,derived,,,sum of item_scores,Total score
+loom,assessments,severity_band,derived,,,PHQ-9: 5/10/15/20 cut-offs (Kroenke 2001); GAD-7: 5/10/15 (Spitzer 2006),Severity band
+loom,assessments,item9_positive,derived,nhanes_2017_2018,DPQ090,item 9 > 0,Any thoughts of self-harm
+loom,assessments,administered_at,filled,raha_build,,"stay start + U(15 min, 8 h)",When the questionnaire was answered
+loom,assessments,recorded_at,filled,raha_build,,administered + lognormal lag (median 45 min),When the score entered the record
+loom,assessments,donor_seqn,sourced,nhanes_2017_2018,SEQN,copied,NHANES respondent whose answers are used
+loom,assessments,source_dataset,derived,,,nhanes_2017_2018 or raha_build,Where the answers came from
+loom,assessments,link_rule,derived,,,written by build.py,How the donor was chosen
+loom,evidence_records,evidence_id,derived,,,sequential EV000001...,Evidence key
+loom,evidence_records,patient_id,derived,,,from the document,Patient
+loom,evidence_records,document_id,derived,,,document the statement was found in,Document
+loom,evidence_records,sentence_index,derived,,,sentence number in the document,Position
+loom,evidence_records,span_start,derived,,,character offset of the matched term,Position
+loom,evidence_records,span_end,derived,,,character offset after the matched term,Position
+loom,evidence_records,evidence_text,derived,,,"the sentence, up to 500 characters",Statement
+loom,evidence_records,concept_code,derived,,,lexicon.json + extra terms in build.py,Clinical concept
+loom,evidence_records,assertion_status,derived,,,NegEx-style cue words before the term,"present, negated, possible or historical"
+loom,evidence_records,attributed_to,derived,,,"cue patterns: family member + reporting verb, patient + reporting verb, document type",Who the statement came from
+loom,evidence_records,event_time,derived,,,event time of the document,Event time
+loom,evidence_records,recorded_at,derived,,,recorded time of the document,Recorded time
+loom,evidence_records,extraction_method,derived,,,rule_lexicon_negex_v1 or addendum_reattribution,Method
+loom,evidence_records,confidence,derived,,,"0.9 clinician/AI, 0.75 patient/family cue, 0.95 addendum",Rule confidence
+loom,outcomes,encounter_id,derived,mimic_iv_demo_fhir,,every hospital stay with a discharge time,Stay
+loom,outcomes,patient_id,derived,mimic_iv_demo_fhir,,from the stay,Patient
+loom,outcomes,admit_time,sourced,mimic_iv_demo_fhir,Encounter.period.start,copied,Admission
+loom,outcomes,index_time,derived,mimic_iv_demo_fhir,,"mimic: admission + 24 h, or discharge if sooner; eicu: first ICU admission + 24 h (stays discharged before then are excluded)",Moment the prediction is made
+loom,outcomes,discharge_time,sourced,mimic_iv_demo_fhir,Encounter.period.end,copied,Discharge
+loom,outcomes,label,derived,mimic_iv_demo_fhir,,"mimic: new hospital or ED encounter, or death, within 30 days after discharge; eicu: hospital discharge status Expired (death after the prediction time)","Outcome: real, never filled"
+loom,outcomes,outcome_type,derived,mimic_iv_demo_fhir,,"first event: readmission, ed_return or death",Kind of outcome
+loom,outcomes,outcome_time,derived,mimic_iv_demo_fhir,,time of the first event,When it happened
+ygg,relationships,relationship_id,derived,,,link rules in build.py; corrects links come from filled addenda; derived_from links from filled AI summaries,Typed link: relationship id
+ygg,relationships,patient_id,derived,,,link rules in build.py; corrects links come from filled addenda; derived_from links from filled AI summaries,Typed link: patient id
+ygg,relationships,source_kind,derived,,,link rules in build.py; corrects links come from filled addenda; derived_from links from filled AI summaries,Typed link: source kind
+ygg,relationships,source_id,derived,,,link rules in build.py; corrects links come from filled addenda; derived_from links from filled AI summaries,Typed link: source id
+ygg,relationships,target_kind,derived,,,link rules in build.py; corrects links come from filled addenda; derived_from links from filled AI summaries,Typed link: target kind
+ygg,relationships,target_id,derived,,,link rules in build.py; corrects links come from filled addenda; derived_from links from filled AI summaries,Typed link: target id
+ygg,relationships,relationship_type,derived,,,link rules in build.py; corrects links come from filled addenda; derived_from links from filled AI summaries,Typed link: relationship type
+ygg,relationships,recorded_at,derived,,,link rules in build.py; corrects links come from filled addenda; derived_from links from filled AI summaries,Typed link: recorded at
+ygg,relationships,created_by,derived,,,link rules in build.py; corrects links come from filled addenda; derived_from links from filled AI summaries,Typed link: created by
+ygg,relationships,rule,derived,,,link rules in build.py; corrects links come from filled addenda; derived_from links from filled AI summaries,Typed link: rule
+ygg,relationships,note,derived,,,link rules in build.py; corrects links come from filled addenda; derived_from links from filled AI summaries,Typed link: note
+svault,audit_events,audit_id,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: audit id
+svault,audit_events,occurred_at,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: occurred at
+svault,audit_events,actor_id,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: actor id
+svault,audit_events,action,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: action
+svault,audit_events,resource_type,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: resource type
+svault,audit_events,resource_id,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: resource id
+svault,audit_events,details,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: details
+svault,audit_events,previous_hash,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: previous hash
+svault,audit_events,current_hash,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: current hash
+svault,integrity_manifests,manifest_id,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: manifest id
+svault,integrity_manifests,created_at,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: created at
+svault,integrity_manifests,scope,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: scope
+svault,integrity_manifests,row_count,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: row count
+svault,integrity_manifests,digest,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: digest
+svault,integrity_manifests,audit_head_id,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: audit head id
+svault,integrity_manifests,audit_head_hash,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: audit head hash
+svault,asof_checkpoints,patient_id,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: patient id
+svault,asof_checkpoints,as_of,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: as of
+svault,asof_checkpoints,fact_count,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: fact count
+svault,asof_checkpoints,digest,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: digest
+svault,asof_checkpoints,taken_at,derived,,,written by triggers and build.py; hashes are SHA-256,Audit and integrity: taken at
+loom,patients,eicu_uniquepid,sourced,eicu_crd_demo,patient.uniquepid,copied,eICU patient identifier
+loom,patients,hospital_id,sourced,eicu_crd_demo,patient.hospitalid,"""eicu_"" + hospitalid; MIMIC patients are ""mimic_bidmc""",Hospital the patient was treated in (used for the held-out hospital test set)
+loom,outcomes,cohort,derived,,,"""mimic"" or ""eicu"" from the stay's source dataset","Each cohort has its own outcome, so models are trained and tested within a cohort"
+loom,outcomes,outcome_definition,derived,,,constant per cohort,"What the label means, in words"

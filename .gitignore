@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+data/raw/*/
+database/powerbi/csv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
