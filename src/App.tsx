@@ -106,8 +106,8 @@ export default function App() {
           </div>
           {(role === "doctor" || role === "incoming") && <div className="who">
             <div className="field"><label htmlFor="n1">Doctor on shift</label><input id="n1" type="text" value={names.onShift} onChange={(e) => names.setOnShift(e.target.value)} /></div>
-            <div className="field" style={{ marginTop: 8 }}><label htmlFor="n2">Incoming doctor</label><input id="n2" type="text" value={names.incoming} onChange={(e) => names.setIncoming(e.target.value)} /></div>
-            <p className="small muted" style={{ marginTop: 8 }}>Names go into the sealed handover. Demo sign-in only.</p>
+            <div className="field" style={{ marginTop: "var(--s1)" }}><label htmlFor="n2">Incoming doctor</label><input id="n2" type="text" value={names.incoming} onChange={(e) => names.setIncoming(e.target.value)} /></div>
+            <p className="small muted" style={{ marginTop: "var(--s1)" }}>Names go into the sealed handover. Demo sign-in only.</p>
           </div>}
           {role === "patient" && <div className="who">Patients see only their own record. This demo lets you pick one of the five authored patients.</div>}
           {role === "panel" && <div className="who">Everything on these pages is read live from the database.</div>}

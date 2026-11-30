@@ -83,7 +83,7 @@ function CheckIn({ me }: { me: StaySummary }) {
   if (sent) return <Card>
     <div className="notice green"><CheckCircle2 size={16} /><div><b>Sent at {fmt(sent.at, "Asia/Kolkata")} IST.</b> PHQ-9 total {sent.total} ({sent.band}){sent.statements ? `, and ${sent.statements} statement${sent.statements === 1 ? "" : "s"} in your words` : ""}. It is now part of the record and cannot be changed, only added to.</div></div>
     {sent.item9 && <Crisis />}
-    <div className="btn-row" style={{ marginTop: 13 }}>
+    <div className="btn-row" style={{ marginTop: "var(--s2)" }}>
       <a className="btn primary" href="#/patient/record">See what I have shared</a>
       <button className="btn" onClick={() => { setSent(null); setAns(Array(9).fill(null)); setText(""); }}>Start another check-in</button>
     </div>
@@ -143,7 +143,7 @@ function Shared({ me }: { me: StaySummary }) {
     {data && <div className="stack">
       {data.profile && <Card title={data.profile.display_name} sub={`${data.profile.city} · ${data.profile.languages} · ${data.profile.occupation}`}>
         <p className="small">{data.profile.summary}</p>
-        <p className="small muted" style={{ marginTop: 8 }}>A fictional person written for this demonstration. Not used to train or test any model.</p>
+        <p className="small muted" style={{ marginTop: "var(--s1)" }}>A fictional person written for this demonstration. Not used to train or test any model.</p>
       </Card>}
       <Card title="PHQ-9 over time" sub="0 to 4 minimal, 5 to 9 mild, 10 to 14 moderate, 15 to 19 moderately severe, 20 and above severe.">
         {phq.length >= 2 ? <LineChart data={phq.map((a) => ({ date: new Date(a.recorded_at), score: a.total_score }))} aspectRatio="3.618 / 1" margin={{ top: 21, right: 21, bottom: 34, left: 21 }}>
@@ -152,7 +152,7 @@ function Shared({ me }: { me: StaySummary }) {
           <XAxis />
           <ChartTooltip rows={(pt) => [{ color: "var(--river)", label: "PHQ-9 total", value: Number(pt.score) }]} />
         </LineChart> : <p className="small muted">{phq.length === 1 ? `One score so far: ${phq[0].total_score}. A line appears after your next check-in.` : "No scores yet."}</p>}
-        <div className="rows" style={{ marginTop: 13 }}>
+        <div className="rows" style={{ marginTop: "var(--s2)" }}>
           {[...phq].reverse().map((a) => <div key={a.assessment_id} className="kv" style={{ borderTop: 0 }}>
             <span>{fmt(a.recorded_at, "Asia/Kolkata")} IST {a.item9_positive && <span className="tag red"><ShieldAlert size={12} />item 9</span>}</span>
             <b>{a.total_score} · {a.severity_band}</b>
@@ -162,7 +162,7 @@ function Shared({ me }: { me: StaySummary }) {
       <Card title="In my own words" sub="Exactly as you wrote them. Nothing here can be edited, by you or anyone else; corrections are added as new entries.">
         {mine.length ? <div className="rows">{mine.map((d) => <div key={d.document_id}>
           <div className="small muted">{fmt(d.recorded_at, "Asia/Kolkata")} IST · {d.title}</div>
-          <p style={{ marginTop: 5, whiteSpace: "pre-wrap" }}>{d.text}</p>
+          <p style={{ marginTop: "var(--s-1)", whiteSpace: "pre-wrap" }}>{d.text}</p>
         </div>)}</div> : <p className="small muted">Nothing written yet. <a href="#/patient">Check in</a> to add something.</p>}
       </Card>
     </div>}

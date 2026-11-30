@@ -87,7 +87,7 @@ export function WhoTag({ who }: { who: string }) {
 }
 
 export function LoadState({ error, loading, what, retry }: { error?: string; loading: boolean; what: string; retry?: () => void }) {
-  if (error) return <div className="notice red"><CircleAlert size={16} /><div><b>Could not load {what} from the database.</b> {error}{retry && <> <button className="btn" style={{ marginLeft: 8, minHeight: 30 }} onClick={retry}>Try again</button></>}</div></div>;
+  if (error) return <div className="notice red"><CircleAlert size={16} /><div><b>Could not load {what} from the database.</b> {error}{retry && <> <button className="btn" style={{ marginLeft: "var(--s1)", minHeight: 30 }} onClick={retry}>Try again</button></>}</div></div>;
   if (loading) return <div className="stack"><div className="skeleton" style={{ height: 89 }} /><div className="skeleton" style={{ height: 233 }} /></div>;
   return null;
 }

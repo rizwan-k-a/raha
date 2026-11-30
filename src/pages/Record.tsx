@@ -110,7 +110,7 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
         </div>
         <div className="loom-ends"><span>Admitted {fmt(s.admit, tz)}</span><span>Gold ticks: notes signed</span><span>{s.open ? "Now" : "Discharged"} {fmt(s.discharge, tz)}</span></div>
 
-        <div style={{ marginTop: 21 }}>
+        <div style={{ marginTop: "var(--s3)" }}>
           <AreaChart data={chart} aspectRatio="4 / 1" margin={{ top: 13, right: 13, bottom: 34, left: 13 }}>
             <Grid horizontal />
             <ReferenceArea x1={new Date(t)} x2={new Date(s.discharge)} fill="var(--gold-soft)" fillOpacity={0.55} fadeEdges={false} />
@@ -130,13 +130,13 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
         <div>
           <h4>As of this moment (what RAHA shows)</h4>
           <div className="stat"><b>{v.asof.length.toLocaleString()}</b><span>facts written down by {fmt(t, tz)}</span></div>
-          <div style={{ marginTop: 13 }}>{TYPES.map((k) => <div className="kv" key={k}><span>{PLURAL[k] ?? human(k)}</span><b>{v.a[k] ?? 0}</b></div>)}</div>
-          {v.early.length > 0 && <p className="small muted" style={{ marginTop: 8 }}>Includes {v.early.length} order{v.early.length > 1 ? "s" : ""} written before the dose was due, so this column can be larger than the other.</p>}
+          <div style={{ marginTop: "var(--s2)" }}>{TYPES.map((k) => <div className="kv" key={k}><span>{PLURAL[k] ?? human(k)}</span><b>{v.a[k] ?? 0}</b></div>)}</div>
+          {v.early.length > 0 && <p className="small muted" style={{ marginTop: "var(--s1)" }}>Includes {v.early.length} order{v.early.length > 1 ? "s" : ""} written before the dose was due, so this column can be larger than the other.</p>}
         </div>
         <div>
           <h4>Event-time shortcut (what a leaky model sees)</h4>
           <div className="stat gold"><b>{v.evt.length.toLocaleString()}</b><span>facts that had happened, <b>{v.late.length}</b> not yet written down</span></div>
-          <div style={{ marginTop: 13 }}>{TYPES.map((k) => <div className="kv" key={k}><span>{PLURAL[k] ?? human(k)}</span><b>{v.e[k] ?? 0}{(v.e[k] ?? 0) > (v.a[k] ?? 0) && <span className="tag gold" style={{ marginLeft: 5 }}>+{(v.e[k] ?? 0) - (v.a[k] ?? 0)} early</span>}</b></div>)}</div>
+          <div style={{ marginTop: "var(--s2)" }}>{TYPES.map((k) => <div className="kv" key={k}><span>{PLURAL[k] ?? human(k)}</span><b>{v.e[k] ?? 0}{(v.e[k] ?? 0) > (v.a[k] ?? 0) && <span className="tag gold" style={{ marginLeft: "var(--s-1)" }}>+{(v.e[k] ?? 0) - (v.a[k] ?? 0)} early</span>}</b></div>)}</div>
         </div>
       </div>
 
@@ -149,7 +149,7 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
 
       <div className="grid-2">
         <Card title="Open flags" sub={`As of ${fmt(t, tz)} ${tzLabel(s.authored)}`}>
-          <div className="stack" style={{ gap: 8 }}>
+          <div className="stack" style={{ gap: "var(--s1)" }}>
             {flags.map((f, i) => <div key={i} className={`notice ${f.tone}`}><ShieldAlert size={16} /><span>{f.text}</span></div>)}
             {!flags.length && <div className="notice green"><BadgeCheck size={16} />No open safety flags in the record at this moment.</div>}
           </div>
@@ -182,12 +182,12 @@ function RiskCard({ s, t }: { s: Stay; t: number }) {
   </Card>;
   const done = t >= s.discharge;
   return <Card title="Model score at the prediction time" sub={s.outcome_definition ?? ""}>
-    <div className="grid-3" style={{ gap: 13 }}>
+    <div className="grid-3" style={{ gap: "var(--s2)" }}>
       <div className="stat"><b>{pct(r.as_of.in_use)}</b><span>RAHA model, built on the as-of record. Same in testing and in use.</span></div>
       <div className="stat gold"><b>{r.no_filter ? pct(r.no_filter.in_testing) : "–"}</b><span>Leaky model as it looked in testing (whole stay)</span></div>
       <div className="stat gold"><b>{r.no_filter ? pct(r.no_filter.in_use) : "–"}</b><span>Same leaky model in use (only what was known)</span></div>
     </div>
-    <div className={`notice ${done ? "plain" : "plain"}`} style={{ marginTop: 13 }}>
+    <div className={`notice ${done ? "plain" : "plain"}`} style={{ marginTop: "var(--s2)" }}>
       {done ? <><BadgeCheck size={16} /><span>Real outcome: <b>{s.label ? (s.outcome_type ?? "event").replace(/_/g, " ") : "no event"}</b>, from the dataset's discharge record.</span></>
         : <><Lock size={16} /><span>The real outcome stays hidden until you move past discharge.</span></>}
     </div>
@@ -207,7 +207,7 @@ function Measures({ s, t }: { s: Stay; t: number }) {
       {latest.map((f, i) => <div key={i} className="kv"><span>{f[2] || f[1]}</span><b>{f[3] ?? "reported"} <span className="muted small">· {fmt(f[5], tz)}</span></b></div>)}
       {!latest.length && <span className="muted small">No results written down yet.</span>}
     </div>
-    {pending.length > 0 && <div className="notice gold" style={{ marginTop: 13 }}><CalendarClock size={16} />
+    {pending.length > 0 && <div className="notice gold" style={{ marginTop: "var(--s2)" }}><CalendarClock size={16} />
       <span>{pending.length} sample{pending.length > 1 ? "s" : ""} taken but result not back yet: {[...new Set(pending.map((f) => f[2] || f[1]))].slice(0, 3).join(", ")}. A model using event time would already “know” {pending.length > 1 ? "these" : "this"}.</span></div>}
   </Card>;
 }
@@ -233,7 +233,7 @@ function Scores({ s, t }: { s: Stay; t: number }) {
   const all = s.assessments.filter((a) => a.recorded_at <= t).sort((a, b) => a.recorded_at - b.recorded_at);
   const phq = all.filter((a) => a.instrument === "PHQ-9");
   return <Card title="Rating scales" sub="PHQ-9 (depression, 0 to 27) and GAD-7 (anxiety, 0 to 21). Item 9 asks about thoughts of death or self-harm.">
-    {phq.length >= 2 && <div style={{ marginBottom: 13 }}>
+    {phq.length >= 2 && <div style={{ marginBottom: "var(--s2)" }}>
       <LineChart data={phq.map((a) => ({ date: new Date(a.recorded_at), score: a.total_score }))} aspectRatio="5 / 1" margin={{ top: 21, right: 21, bottom: 34, left: 21 }}>
         <Grid horizontal />
         <Line dataKey="score" stroke="var(--green)" strokeWidth={2.5} showMarkers />
@@ -243,7 +243,7 @@ function Scores({ s, t }: { s: Stay; t: number }) {
     </div>}
     <div className="rows">{all.map((a) => <div key={a.assessment_id} className="kv" style={{ alignItems: "center" }}>
       <span><b>{a.instrument} {a.total_score}</b> <span className="muted">· {a.severity_band}</span>
-        {a.item9_positive && <span className="tag red" style={{ marginLeft: 5 }}>item 9 = {a.item_scores[8]}</span>}</span>
+        {a.item9_positive && <span className="tag red" style={{ marginLeft: "var(--s-1)" }}>item 9 = {a.item_scores[8]}</span>}</span>
       <span className="small muted">{a.source_dataset === "raha_portal" ? "Patient portal" : a.donor_seqn ? `NHANES answers linked by rule (respondent ${a.donor_seqn})` : "Recorded on the ward"} · {fmt(a.recorded_at, tz)}</span>
     </div>)}</div>
   </Card>;
@@ -269,8 +269,8 @@ function Statements({ s, t }: { s: Stay; t: number }) {
           <div><WhoTag who={e.attributed_to} /></div>
           <div>
             <span className="concept">{human(e.concept_code)}</span> <span className={`tag ${ASSERT_TONE[e.assertion_status] ?? "line"}`}>{e.assertion_status}</span>
-            {e.source_dataset === "raha_portal" && <span className="tag river" style={{ marginLeft: 5 }}>sent from the patient portal</span>}
-            {links.map((l, i) => <span key={i} className="tag gold" style={{ marginLeft: 5 }} title={l.note ?? l.rule}><Unlink2 size={11} />{l.source_id === e.evidence_id ? l.relationship_type.replace("_", " ") : LINK_LABEL[l.relationship_type]}</span>)}
+            {e.source_dataset === "raha_portal" && <span className="tag river" style={{ marginLeft: "var(--s-1)" }}>sent from the patient portal</span>}
+            {links.map((l, i) => <span key={i} className="tag gold" style={{ marginLeft: "var(--s-1)" }} title={l.note ?? l.rule}><Unlink2 size={11} />{l.source_id === e.evidence_id ? l.relationship_type.replace("_", " ") : LINK_LABEL[l.relationship_type]}</span>)}
             <p>“{e.text}”</p>
             {again && <p className="small" style={{ color: "var(--gold)" }}>Re-read with today's rules: {again}. The stored row is never edited; flagged for review.</p>}
           </div>
@@ -307,8 +307,8 @@ function Documents({ s, t }: { s: Stay; t: number }) {
             </div>
             <span className={`tag ${src.tone}`}>{src.text}</span>
           </summary>
-          <p style={{ marginTop: 8, fontSize: "var(--fs-0)", whiteSpace: "pre-wrap", color: "var(--ink-2)" }}>{d.text}</p>
-          <p className="small muted" style={{ marginTop: 5, overflowWrap: "anywhere" }}>sha256 {d.content_sha256}</p>
+          <p style={{ marginTop: "var(--s1)", fontSize: "var(--fs-0)", whiteSpace: "pre-wrap", color: "var(--ink-2)" }}>{d.text}</p>
+          <p className="small muted" style={{ marginTop: "var(--s-1)", overflowWrap: "anywhere" }}>sha256 {d.content_sha256}</p>
         </details>;
       })}
       {!docs.length && <span className="muted small">No notes signed yet at this moment.</span>}
@@ -387,26 +387,26 @@ function Handover({ s, t, role, names, chain, chainError, flags, onChange }: {
       <button className="btn danger" onClick={tamper} disabled={!chain.length}>Tamper test</button>
       {copy && <button className="btn" onClick={() => { setCopy(null); setBad(null); }}>Restore</button>}
     </>}>
-    {role === "doctor" && <div className="split" style={{ marginBottom: 13 }}>
+    {role === "doctor" && <div className="split" style={{ marginBottom: "var(--s2)" }}>
       <div className="field"><label htmlFor="rec">Recommendation for {names.incoming} (optional)</label>
         <textarea id="rec" style={{ minHeight: 89 }} value={rec} onChange={(e) => setRec(e.target.value)} placeholder="For example: repeat CIWA-Ar every 4 hours; call if score is 15 or more. Review lithium trough before any dose change." /></div>
-      <div className="stack" style={{ gap: 8, alignContent: "end" }}>
+      <div className="stack" style={{ gap: "var(--s1)", alignContent: "end" }}>
         <p className="small muted">From <b>{names.onShift}</b> to <b>{names.incoming}</b>, as of {fmt(t, tz)} {tzLabel(s.authored)}.</p>
         <button className="btn primary" disabled={busy} onClick={handOver}><Signature size={15} />Hand over at this moment</button>
       </div>
     </div>}
-    {role === "incoming" && pending.length > 0 && <div className="notice gold" style={{ marginBottom: 13, display: "grid", gap: 8 }}>
+    {role === "incoming" && pending.length > 0 && <div className="notice gold" style={{ marginBottom: "var(--s2)", display: "grid", gap: "var(--s1)" }}>
       <span><b>{pending.length} handover{pending.length > 1 ? "s" : ""} waiting for you.</b> Read the note below, then accept it on the record.</span>
       <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note, e.g. 'Seen patient at 21:30, agree with plan'" aria-label="Acceptance note" />
       <div className="btn-row">{pending.map((h) => <button key={h.handover_id} className="btn primary" disabled={busy} onClick={() => accept(h.handover_id)}><BadgeCheck size={15} />Accept handover #{h.handover_id} as {names.incoming}</button>)}</div>
     </div>}
     {chainError && <div className="notice red">Could not load the handover chain: {chainError}</div>}
-    {bad && <div className={`notice ${bad.length ? "red" : "green"}`} style={{ marginBottom: 8 }}>{bad.length ? <><ShieldAlert size={16} />Tampering found at audit entry #{bad.join(", #")}: its fingerprint no longer matches what was sealed.</> : <><ShieldCheck size={16} />Every entry matches its SHA-256 fingerprint and links to the one before it.</>}</div>}
+    {bad && <div className={`notice ${bad.length ? "red" : "green"}`} style={{ marginBottom: "var(--s1)" }}>{bad.length ? <><ShieldAlert size={16} />Tampering found at audit entry #{bad.join(", #")}: its fingerprint no longer matches what was sealed.</> : <><ShieldCheck size={16} />Every entry matches its SHA-256 fingerprint and links to the one before it.</>}</div>}
     <div className="chain">
       {shown.slice().reverse().map((c) => <HandoverEntry key={c.audit_id} c={c} bad={!!bad?.includes(c.audit_id)} tz={tz} authored={s.authored} />)}
       {!shown.length && <p className="muted small">No handover yet for this stay. {role === "doctor" ? "Move the thread to the moment you are handing over, add a recommendation if you like, then press the button." : "The doctor on shift has not handed this stay over yet."}</p>}
     </div>
-    <p className="small muted" style={{ marginTop: 13 }}>Verify re-computes each fingerprint in your browser from the exact text the database hashed. Tamper test edits only your browser's copy; the database itself refuses edits to sealed rows.</p>
+    <p className="small muted" style={{ marginTop: "var(--s2)" }}>Verify re-computes each fingerprint in your browser from the exact text the database hashed. Tamper test edits only your browser's copy; the database itself refuses edits to sealed rows.</p>
   </Card>;
 }
 
