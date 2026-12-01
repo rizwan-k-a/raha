@@ -526,3 +526,13 @@ textarea { min-height: 144px; resize: vertical; line-height: 1.5; }
 .loom-caption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); font-size: var(--fs-0); color: var(--ink-2); }
 .loom-caption .btn { margin-left: auto; }
 .loom-caption span { display: inline-flex; align-items: center; gap: var(--s1); }
+
+/* ---------- flow diagrams ---------- */
+.topbar .roles .sep { width: 1px; align-self: stretch; margin: var(--s0) var(--s0); background: rgb(255 255 255 / 0.2); }
+.flow-index { display: flex; flex-wrap: wrap; gap: var(--s1); margin-bottom: var(--s3); }
+.flow-index a { padding: var(--s0) var(--s2); border: 1px solid var(--line); border-radius: 999px; font-size: var(--fs-0); color: var(--green-deep); text-decoration: none; background: var(--surface); }
+.flow-index a:hover { background: var(--green-soft); }
+.flow-list { display: grid; gap: var(--s3); }
+.flow-list section { scroll-margin-top: var(--s6); }
+.flow-figure { margin-top: var(--s2); overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #FBF8F1; }
+.flow-figure img { display: block; width: 100%; min-width: 640px; height: auto; }

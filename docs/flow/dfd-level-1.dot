@@ -1,0 +1,64 @@
+digraph dfd1 {
+graph [rankdir=LR, bgcolor="#FBF8F1", fontname="Helvetica", pad=0.4, nodesep=0.5, ranksep=0.9, splines=true , ranksep=1.1, nodesep=0.45];
+node [fontname="Helvetica", fontsize=12, color="#1C2A22", fontcolor="#1C2A22"];
+edge [fontname="Helvetica", fontsize=10, color="#8A7F66", fontcolor="#4B5B51", arrowsize=0.7];
+src [shape=box, style="filled", fillcolor="#F3E6BF", penwidth=1.6, label=<<b>Open research data</b>>, margin="0.2,0.12"];
+pat [shape=box, style="filled", fillcolor="#F3E6BF", penwidth=1.6, label=<<b>Patient</b>>, margin="0.2,0.12"];
+doc [shape=box, style="filled", fillcolor="#F3E6BF", penwidth=1.6, label=<<b>Psychiatrist on shift</b>>, margin="0.2,0.12"];
+inc [shape=box, style="filled", fillcolor="#F3E6BF", penwidth=1.6, label=<<b>Incoming psychiatrist</b>>, margin="0.2,0.12"];
+pan [shape=box, style="filled", fillcolor="#F3E6BF", penwidth=1.6, label=<<b>Review panel</b>>, margin="0.2,0.12"];
+p1 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#DCE8DA" color="#2D5E45"><tr><td border="1" sides="b" color="#2D5E45"><font point-size="10"><b>1.0</b></font></td></tr><tr><td><b>Ingest and link</b></td></tr><tr><td><font point-size="10" color="#5C6A60">ETL, link rules</font></td></tr></table>>];
+p2 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#DCE8DA" color="#2D5E45"><tr><td border="1" sides="b" color="#2D5E45"><font point-size="10"><b>2.0</b></font></td></tr><tr><td><b>Record check-in</b></td></tr><tr><td><font point-size="10" color="#5C6A60">PHQ-9, free text</font></td></tr></table>>];
+p3 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#DCE8DA" color="#2D5E45"><tr><td border="1" sides="b" color="#2D5E45"><font point-size="10"><b>3.0</b></font></td></tr><tr><td><b>Extract evidence</b></td></tr><tr><td><font point-size="10" color="#5C6A60">NLP: negation, who said it</font></td></tr></table>>];
+p4 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#DCE8DA" color="#2D5E45"><tr><td border="1" sides="b" color="#2D5E45"><font point-size="10"><b>4.0</b></font></td></tr><tr><td><b>Build as-of record</b></td></tr><tr><td><font point-size="10" color="#5C6A60">recorded_at &lt;= t</font></td></tr></table>>];
+p5 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#DCE8DA" color="#2D5E45"><tr><td border="1" sides="b" color="#2D5E45"><font point-size="10"><b>5.0</b></font></td></tr><tr><td><b>Train and test models</b></td></tr><tr><td><font point-size="10" color="#5C6A60">leaky vs as-of</font></td></tr></table>>];
+p6 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#DCE8DA" color="#2D5E45"><tr><td border="1" sides="b" color="#2D5E45"><font point-size="10"><b>6.0</b></font></td></tr><tr><td><b>Hand over shift</b></td></tr><tr><td><font point-size="10" color="#5C6A60">SBAR, SHA-256 seal</font></td></tr></table>>];
+p7 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#DCE8DA" color="#2D5E45"><tr><td border="1" sides="b" color="#2D5E45"><font point-size="10"><b>7.0</b></font></td></tr><tr><td><b>Accept handover</b></td></tr></table>>];
+p8 [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#DCE8DA" color="#2D5E45"><tr><td border="1" sides="b" color="#2D5E45"><font point-size="10"><b>8.0</b></font></td></tr><tr><td><b>Verify and report</b></td></tr><tr><td><font point-size="10" color="#5C6A60">chain check, AUROC</font></td></tr></table>>];
+d1 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white" color="#1C2A22"><tr><td sides="ltbr" width="30"><b>D1</b></td><td sides="tb" align="left">Clinical record<br/><font point-size="9" color="#5C6A60">loom.patients, encounters, observations,<br/>medications, diagnoses, assessments, outcomes</font></td></tr></table>>];
+d2 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white" color="#1C2A22"><tr><td sides="ltbr" width="30"><b>D2</b></td><td sides="tb" align="left">Notes and evidence<br/><font point-size="9" color="#5C6A60">loom.source_documents, evidence_records</font></td></tr></table>>];
+d3 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white" color="#1C2A22"><tr><td sides="ltbr" width="30"><b>D3</b></td><td sides="tb" align="left">Care graph<br/><font point-size="9" color="#5C6A60">ygg.relationships</font></td></tr></table>>];
+d4 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white" color="#1C2A22"><tr><td sides="ltbr" width="30"><b>D4</b></td><td sides="tb" align="left">Handovers<br/><font point-size="9" color="#5C6A60">app.handovers, handover_acceptances</font></td></tr></table>>];
+d5 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white" color="#1C2A22"><tr><td sides="ltbr" width="30"><b>D5</b></td><td sides="tb" align="left">Audit vault<br/><font point-size="9" color="#5C6A60">svault.audit_events, asof_checkpoints</font></td></tr></table>>];
+d6 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white" color="#1C2A22"><tr><td sides="ltbr" width="30"><b>D6</b></td><td sides="tb" align="left">Model results<br/><font point-size="9" color="#5C6A60">rpt.model_results, model_predictions</font></td></tr></table>>];
+d7 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white" color="#1C2A22"><tr><td sides="ltbr" width="30"><b>D7</b></td><td sides="tb" align="left">Provenance<br/><font point-size="9" color="#5C6A60">meta.sources, data_dictionary</font></td></tr></table>>];
+{rank=same; src; pat;}
+{rank=same; p1; p2;}
+{rank=same; d1; d2; d7;}
+{rank=same; p3; p4; p5;}
+{rank=same; d3; d6; d5; d4;}
+{rank=same; p6; p7; p8;}
+{rank=same; doc; inc; pan;}
+src -> p1 [label="raw files"];
+p1 -> d1 [label="stays, labs, scores"];
+p1 -> d2 [label="notes"];
+p1 -> d7 [label="source, rule per column"];
+pat -> p2 [label="PHQ-9, own words"];
+p2 -> pat [label="crisis lines"];
+p2 -> d1 [label="assessment"];
+p2 -> d2 [label="check-in text"];
+p2 -> d5 [label="audit entry"];
+d2 -> p3 [label="note text"];
+p3 -> d2 [label="statements"];
+p3 -> d3 [label="links"];
+d1 -> p4 [label="facts with two times"];
+d2 -> p4 [label="evidence"];
+d6 -> p4 [label="risk"];
+p4 -> doc [label="as-of record, risk"];
+doc -> p4 [label="as-of time"];
+d1 -> p5 [label="features, labels"];
+p5 -> d6 [label="scores, AUROC, CIs"];
+doc -> p6 [label="handover note"];
+p4 -> p6 [label="record at t"];
+p6 -> d4 [label="sealed note"];
+p6 -> d5 [label="audit entry"];
+d4 -> p7 [label="handover"];
+p7 -> inc [label="sealed handover"];
+inc -> p7 [label="acceptance"];
+p7 -> d4 [label="acceptance"];
+p7 -> d5 [label="audit entry"];
+pan -> p8 [label="verify request"];
+d5 -> p8 [label="hash chain"];
+d6 -> p8 [label="results"];
+p8 -> pan [label="chain valid, model results"];
+}

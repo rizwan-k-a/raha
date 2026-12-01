@@ -1,0 +1,22 @@
+digraph dfd0 {
+graph [rankdir=LR, bgcolor="#FBF8F1", fontname="Helvetica", pad=0.4, nodesep=0.5, ranksep=0.9, splines=true , ranksep=1.6, nodesep=0.7];
+node [fontname="Helvetica", fontsize=12, color="#1C2A22", fontcolor="#1C2A22"];
+edge [fontname="Helvetica", fontsize=10, color="#8A7F66", fontcolor="#4B5B51", arrowsize=0.7];
+pat [shape=box, style="filled", fillcolor="#F3E6BF", penwidth=1.6, label=<<b>Patient</b>>, margin="0.2,0.12"];
+doc [shape=box, style="filled", fillcolor="#F3E6BF", penwidth=1.6, label=<<b>Psychiatrist on shift</b>>, margin="0.2,0.12"];
+inc [shape=box, style="filled", fillcolor="#F3E6BF", penwidth=1.6, label=<<b>Incoming psychiatrist</b>>, margin="0.2,0.12"];
+pan [shape=box, style="filled", fillcolor="#F3E6BF", penwidth=1.6, label=<<b>Review panel</b>>, margin="0.2,0.12"];
+src [shape=box, style="filled", fillcolor="#F3E6BF", penwidth=1.6, label=<<b>Open research data<br/><font point-size='10'>MIMIC-IV, eICU, NHANES, notes</font></b>>, margin="0.2,0.12"];
+sys [shape=plain, label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#DCE8DA" color="#2D5E45"><tr><td border="1" sides="b" color="#2D5E45"><font point-size="10"><b>0</b></font></td></tr><tr><td><b>RAHA</b></td></tr><tr><td><font point-size="10" color="#5C6A60">Psychiatric risk, evidence<br/>and handover system</font></td></tr></table>>];
+{rank=same; pat; src;}
+{rank=same; doc; inc; pan;}
+pat -> sys [label="PHQ-9 answers,\nown words"];
+sys -> pat [label="what I have shared,\ncrisis lines if item 9 positive"];
+src -> sys [label="de-identified stays,\nlabs, notes, scores"];
+sys -> doc [label="as-of record, risk score,\nattributed evidence"];
+doc -> sys [label="as-of time,\nhandover note"];
+sys -> inc [label="sealed handover"];
+inc -> sys [label="acceptance"];
+pan -> sys [label="verify request"];
+sys -> pan [label="chain status,\nmodel results with CIs"];
+}

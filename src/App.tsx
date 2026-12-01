@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from "react";
 import {
-  Activity, ArrowLeftRight, Award, BookOpenText, ClipboardPen, Inbox, LayoutList, Network, ShieldCheck, Stethoscope, UserRound, UsersRound,
+  Activity, ArrowLeftRight, Workflow, Award, BookOpenText, ClipboardPen, Inbox, LayoutList, Network, ShieldCheck, Stethoscope, UserRound, UsersRound,
 } from "lucide-react";
 import { api, DB_LABEL } from "./data/api";
 import { ToastProvider, useAsync } from "./ui/kit";
@@ -11,6 +11,7 @@ import { RecordPage } from "./pages/Record";
 import { Results } from "./pages/Results";
 import { Integrity } from "./pages/Integrity";
 import { HowItWorks } from "./pages/HowItWorks";
+import { Flow } from "./pages/Flow";
 import { Tour } from "./pages/Tour";
 import { Mark } from "./pages/Art";
 
@@ -78,7 +79,8 @@ export default function App() {
   const parts = hash.replace(/^#\//, "").split("/");
 
   let page;
-  if (!role) page = <Landing />;
+  if (parts[0] === "flow") page = <Flow />;
+  else if (!role) page = <Landing />;
   else if (role === "patient") page = <PatientPage view={parts[1] === "record" ? "record" : "checkin"} />;
   else if (role === "doctor" && parts[1] === "tour") page = <Tour />;
   else if (role === "doctor" || role === "incoming") page = parts[1] === "stay" && parts[2]
@@ -90,9 +92,11 @@ export default function App() {
     <div className="shell">
       <header className="topbar">
         <a className="brand" href="#/" aria-label="RAHA home"><Mark size={30} /><b>RAHA</b></a>
-        <nav className="roles" aria-label="Switch user">
+        <nav className="roles" aria-label="Switch user or open Flow">
           {ROLES.map((r) => <button key={r.id} aria-pressed={role === r.id} onClick={() => { window.location.hash = r.home; }}>
             <r.icon size={15} />{r.label}</button>)}
+          <i className="sep" aria-hidden="true" />
+          <button aria-pressed={parts[0] === "flow"} onClick={() => { window.location.hash = "#/flow"; }}><Workflow size={15} />Flow</button>
         </nav>
         <Status />
       </header>
