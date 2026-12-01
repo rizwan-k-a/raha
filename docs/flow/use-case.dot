@@ -1,0 +1,32 @@
+digraph usecase {
+graph [rankdir=LR, bgcolor="#FBF8F1", fontname="Helvetica", pad=0.4, nodesep=0.5, ranksep=0.9, splines=true , ranksep=1.4, nodesep=0.3];
+node [fontname="Helvetica", fontsize=12, color="#1C2A22", fontcolor="#1C2A22"];
+edge [fontname="Helvetica", fontsize=10, color="#8A7F66", fontcolor="#4B5B51", arrowsize=0.7];
+pat [shape=box, style="rounded,filled", fillcolor="#F3E6BF", label=<<b>Patient</b>>];
+doc [shape=box, style="rounded,filled", fillcolor="#F3E6BF", label=<<b>Psychiatrist on shift</b>>];
+inc [shape=box, style="rounded,filled", fillcolor="#F3E6BF", label=<<b>Incoming psychiatrist</b>>];
+pan [shape=box, style="rounded,filled", fillcolor="#F3E6BF", label=<<b>Review panel</b>>];
+subgraph cluster_sys { label=<<b>RAHA</b>>; style="rounded"; color="#2D5E45"; fontcolor="#2D5E45"; bgcolor="#F4EEDF";
+u1 [shape=ellipse, style=filled, fillcolor="#DCE8DA", color="#2D5E45", label="Complete PHQ-9 check-in"];
+u2 [shape=ellipse, style=filled, fillcolor="#DCE8DA", color="#2D5E45", label="See what I have shared"];
+u3 [shape=ellipse, style=filled, fillcolor="#DCE8DA", color="#2D5E45", label="View caseload by risk"];
+u4 [shape=ellipse, style=filled, fillcolor="#DCE8DA", color="#2D5E45", label="Read the record as of a time"];
+u5 [shape=ellipse, style=filled, fillcolor="#DCE8DA", color="#2D5E45", label="See who said each statement"];
+u6 [shape=ellipse, style=filled, fillcolor="#DCE8DA", color="#2D5E45", label="Write and seal a handover"];
+u7 [shape=ellipse, style=filled, fillcolor="#DCE8DA", color="#2D5E45", label="Accept a handover"];
+u8 [shape=ellipse, style=filled, fillcolor="#DCE8DA", color="#2D5E45", label="Verify the audit chain"];
+u9 [shape=ellipse, style=filled, fillcolor="#DCE8DA", color="#2D5E45", label="Compare leaky vs as-of models"];
+}
+pat -> u1 [arrowhead=none];
+pat -> u2 [arrowhead=none];
+doc -> u3 [arrowhead=none];
+doc -> u4 [arrowhead=none];
+doc -> u5 [arrowhead=none];
+doc -> u6 [arrowhead=none];
+inc -> u4 [arrowhead=none];
+inc -> u7 [arrowhead=none];
+pan -> u8 [arrowhead=none];
+pan -> u9 [arrowhead=none];
+pan -> u4 [arrowhead=none];
+u6 -> u4 [style=dashed, label="«include»"];
+}
