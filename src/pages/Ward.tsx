@@ -24,16 +24,16 @@ export function Ward({ role }: { role: Role }) {
   const pendingTotal = (data ?? []).reduce((a, s) => a + s.pending, 0);
 
   return <>
-    <PageHead eyebrow={incoming ? "Incoming doctor" : "Doctor on shift"}
-      title={incoming ? "Handovers waiting for you" : "Ward list"}
+    <PageHead eyebrow={incoming ? "Incoming psychiatrist" : "Psychiatrist on shift"}
+      title={incoming ? "Handovers waiting for you" : "Caseload"}
       lede={incoming
         ? `${pendingTotal} handover${pendingTotal === 1 ? "" : "s"} not yet accepted. Open a stay to read exactly what you were told, then accept it on the record.`
-        : "Five authored present-day cases from an Indian setting, then twelve real ICU and hospital stays, most from the locked test set. The bars show when facts were written down across each stay."}>
+        : "Five present-day psychiatric patients from an Indian setting, then twelve real ICU and hospital stays used for the proof of concept, most from the locked test set. Red flags mark a positive PHQ-9 item 9. The bars show when facts were written down."}>
       <div className="filters" role="group" aria-label="Filter stays">
         {FILTERS.map((f) => <button key={f.id} className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
       </div>
     </PageHead>
-    <LoadState error={error} loading={loading} what="the ward list" retry={reload} />
+    <LoadState error={error} loading={loading} what="the caseload" retry={reload} />
     {data && <div className="card scroll-x">
       <table className="ward-table">
         <thead><tr><th>Patient</th><th>Stay</th><th>Source and split</th><th style={{ minWidth: 144 }}>Recording across the stay</th><th>Flags</th><th>Handover</th></tr></thead>
@@ -55,7 +55,7 @@ function Row({ s, role }: { s: StaySummary; role: Role }) {
       <div className="muted">{s.authored ? `${s.age} · ${s.sex} · ${s.city}` : `${s.patient_id} · ${s.sex}, ${s.age ?? "age unknown"}`}</div>
     </td>
     <td>
-      <div style={{ display: "flex", gap: "var(--s-1)", alignItems: "center" }}><BedDouble size={14} />{s.service ? s.service.slice(0, 48) + (s.service.length > 48 ? "…" : "") : "General admission"}</div>
+      <div style={{ display: "flex", gap: "var(--s-1)", alignItems: "center" }}><BedDouble size={14} />{s.service ? s.service.slice(0, 48) + (s.service.length > 48 ? "…" : "") : "General psychiatry"}</div>
       <div className="muted num">{fmtDate(s.admit, tzFor(s.authored))}{s.open ? " · care ongoing" : ` to ${fmtDate(s.discharge, tzFor(s.authored))}`}</div>
     </td>
     <td>

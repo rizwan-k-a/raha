@@ -6,7 +6,7 @@ import { api } from "../data/api";
 import type { StaySummary } from "../data/types";
 import { LoadState, PageHead, useAsync } from "../ui/kit";
 
-// A guided first shift for a new doctor. The alerts are built from the live ward list; the steps open
+// A guided first shift for a new doctor. The alerts are built from the live caseload; the steps open
 // real pages. Progress is kept in this browser only.
 
 type Step = {
@@ -21,10 +21,10 @@ const stay = (id: string) => `#/doctor/stay/${encodeURIComponent(id)}`;
 
 const STEPS: Step[] = [
   {
-    id: "alerts", title: "Triage your alerts", points: 10, icon: Bell, go: "Open the ward list",
+    id: "alerts", title: "Triage your alerts", points: 10, icon: Bell, go: "Open the caseload",
     why: "Alerts arrive in three kinds. Safety first, then handovers, then new words from patients.",
     check: ["Red: a PHQ-9 item 9 answered above zero", "Gold: a handover waiting for someone to accept it", "Blue: new statements from a patient, family or summary"],
-    how: ["Read the live alerts on this page, top to bottom", "On the ward list, the “Safety flag” and “Handover waiting” filters show the same stays"],
+    how: ["Read the live alerts on this page, top to bottom", "On the caseload, the “Safety flag” and “Handover waiting” filters show the same stays"],
     href: () => "#/doctor",
   },
   {
@@ -75,7 +75,7 @@ const RANKS = [
   { at: 0, name: "First day" },
   { at: 30, name: "On call" },
   { at: 70, name: "Steady hands" },
-  { at: TOTAL, name: "Ready for the ward" },
+  { at: TOTAL, name: "Ready for clinic" },
 ];
 
 type Alert = { id: string; tone: "red" | "gold" | "river" | "green"; icon: ComponentType<{ size?: number }>; title: string; who: string; href: string };
@@ -109,7 +109,7 @@ export function Tour() {
   const toggle = (id: string) => setDone((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id]));
 
   return <>
-    <PageHead eyebrow="Doctor on shift · first shift" title="Your first shift, step by step"
+    <PageHead eyebrow="Psychiatrist on shift · first shift" title="Your first shift, step by step"
       lede="Seven short checks that cover everything RAHA asks of a doctor: what each alert means, what to look at, and where to click. Each step opens the real page; tick it off when you have done it." />
 
     <div className="tour-score card" aria-live="polite">
@@ -125,7 +125,7 @@ export function Tour() {
     <div className="tour">
       <section className="card tour-inbox" aria-labelledby="inbox-h">
         <div className="card-head"><h3 id="inbox-h"><Bell size={16} style={{ verticalAlign: -3 }} /> Your alerts right now</h3><span className="tag line num">{alerts.length}</span></div>
-        <p className="small muted" style={{ marginTop: "calc(-1 * var(--s1))", marginBottom: "var(--s2)" }}>Built from the live ward list, most urgent first</p>
+        <p className="small muted" style={{ marginTop: "calc(-1 * var(--s1))", marginBottom: "var(--s2)" }}>Built from the live caseload, most urgent first</p>
         <LoadState error={error} loading={loading} what="your alerts" retry={reload} />
         <div className="tour-alerts">
           {alerts.map((a, i) => <a key={a.id} href={a.href} className={`tour-alert ${a.tone}`} style={{ animationDelay: `${i * 60}ms` }}>
@@ -133,7 +133,7 @@ export function Tour() {
             <span><b>{a.title}</b><span className="small">{a.who}</span></span>
             <ArrowRight size={15} />
           </a>)}
-          {data && !alerts.length && <p className="small muted">No alerts on the ward right now.</p>}
+          {data && !alerts.length && <p className="small muted">No alerts on the caseload right now.</p>}
         </div>
         <div className="tour-key small">
           <span><i className="sw red" />Safety</span><span><i className="sw gold" />Handover</span><span><i className="sw river" />Patient words</span><span><i className="sw green" />Model</span>

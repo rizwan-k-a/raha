@@ -41,7 +41,7 @@ export function Results() {
 
   return <>
     <PageHead eyebrow="Review panel · read live from rpt.model_results" title="What leakage does to a model"
-      lede="The same model, trained three ways. A model that peeks at facts written after the prediction time looks better in validation, then loses that edge on the day it is used. RAHA's as-of filter closes that gap.">
+      lede="Proof of concept on open hospital data, because no open dataset has psychiatric outcomes with both clocks. The same model, trained three ways. A model that peeks at facts written after the prediction time looks better in validation, then loses that edge on the day it is used. RAHA's as-of filter closes that gap.">
       <div className="filters" role="group" aria-label="Cohort">
         {(["eicu", "mimic"] as const).map((c) => <button key={c} className="chip" aria-pressed={cohort === c} onClick={() => setCohort(c)}>{c === "eicu" ? "eICU" : "MIMIC-IV"}</button>)}
       </div>

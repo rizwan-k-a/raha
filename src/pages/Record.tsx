@@ -23,7 +23,7 @@ const PLURAL: Record<string, string> = { diagnosis: "Diagnoses", observation: "R
 export function RecordPage({ encounter, role, names }: { encounter: string; role: Role; names: Names }) {
   const stay = useAsync(() => api.stay(encounter), [encounter]);
   const chain = useAsync(() => api.handovers(encounter), [encounter]);
-  const back = <a className="btn" href={`#/${role}`}><ArrowLeft size={15} />{role === "incoming" ? "Handovers waiting" : "Ward list"}</a>;
+  const back = <a className="btn" href={`#/${role}`}><ArrowLeft size={15} />{role === "incoming" ? "Handovers waiting" : "Caseload"}</a>;
   if (!stay.data) return <><PageHead title="Opening the record" lede={encounter}>{back}</PageHead><LoadState {...stay} what="this stay" retry={stay.reload} /></>;
   return <RecordView key={encounter} s={stay.data} role={role} names={names} back={back}
     chain={chain.data ?? []} chainError={chain.error} reloadChain={chain.reload} reloadStay={stay.reload} />;
@@ -80,10 +80,10 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
   const title = prof ? prof.display_name : `${s.patient_id}`;
   const lede = prof
     ? `${s.age}, ${s.sex} · ${prof.city} · ${prof.religion} · speaks ${prof.languages} · ${prof.occupation}`
-    : `${s.sex}, ${s.age ?? "age unknown"} · ${cohortLabel(s.cohort, s.hospital_id)} · ${s.service ?? "general admission"}`;
+    : `${s.sex}, ${s.age ?? "age unknown"} · ${cohortLabel(s.cohort, s.hospital_id)} · ${s.service ?? "general psychiatry"}`;
 
   return <>
-    <PageHead eyebrow={<>{role === "incoming" ? "Incoming doctor" : "Doctor on shift"} · {s.encounter_id}</>} title={title} lede={lede}>{back}</PageHead>
+    <PageHead eyebrow={<>{role === "incoming" ? "Incoming psychiatrist" : "Psychiatrist on shift"} · {s.encounter_id}</>} title={title} lede={lede}>{back}</PageHead>
 
     <div className="stack">
       <div className="btn-row" style={{ alignItems: "center" }}>
@@ -94,7 +94,7 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
 
       {/* ------------------------------------------------ the loom */}
       <Card title={<><CalendarClock size={16} style={{ verticalAlign: -3 }} /> Read the record as of {fmt(t, tz)} {tzLabel(s.authored)}</>}
-        sub={`${hrs(t - s.admit)} from admission. Move the thread: only what was written down by then is shown on this page.`}
+        sub={`${hrs(t - s.admit)} from the start of care. Move the thread: only what was written down by then is shown on this page.`}
         actions={<>
           <button className="btn" onClick={() => { setPlaying(false); setT(s.index); }}>{s.authored ? "First 24 h" : "Prediction time (24 h)"}</button>
           <button className="btn" onClick={() => { setPlaying(false); setT(s.discharge); }}>{s.open ? "Now" : "Discharge"}</button>
@@ -108,7 +108,7 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
           <input type="range" min={s.admit} max={s.discharge} step={60000} value={t} style={{ ["--p" as string]: `${p}%` }}
             onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} aria-label="Moment to read the record at" />
         </div>
-        <div className="loom-ends"><span>Admitted {fmt(s.admit, tz)}</span><span>Gold ticks: notes signed</span><span>{s.open ? "Now" : "Discharged"} {fmt(s.discharge, tz)}</span></div>
+        <div className="loom-ends"><span>Care began {fmt(s.admit, tz)}</span><span>Gold ticks: notes signed</span><span>{s.open ? "Now" : "Discharged"} {fmt(s.discharge, tz)}</span></div>
 
         <div style={{ marginTop: "var(--s3)" }}>
           <AreaChart data={chart} aspectRatio="4 / 1" margin={{ top: 13, right: 13, bottom: 34, left: 13 }}>
@@ -177,7 +177,7 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
 // ---------------------------------------------------------------- risk
 function RiskCard({ s, t }: { s: Stay; t: number }) {
   const r = s.risk;
-  if (s.authored || !r.as_of) return <Card title="Model score" sub="Death before hospital discharge (eICU) or return within 30 days (MIMIC)">
+  if (s.authored || !r.as_of) return <Card title="Model score" sub="Proof of concept on open ICU data: death before hospital discharge (eICU) or return within 30 days (MIMIC)">
     <div className="notice plain"><Lock size={16} /><span>{s.authored ? "No score. Authored cases are kept out of every model, so nothing here was learned from them or tested on them." : "No score was stored for this stay."}</span></div>
   </Card>;
   const done = t >= s.discharge;
@@ -244,7 +244,7 @@ function Scores({ s, t }: { s: Stay; t: number }) {
     <div className="rows">{all.map((a) => <div key={a.assessment_id} className="kv" style={{ alignItems: "center" }}>
       <span><b>{a.instrument} {a.total_score}</b> <span className="muted">· {a.severity_band}</span>
         {a.item9_positive && <span className="tag red" style={{ marginLeft: "var(--s-1)" }}>item 9 = {a.item_scores[8]}</span>}</span>
-      <span className="small muted">{a.source_dataset === "raha_portal" ? "Patient portal" : a.donor_seqn ? `NHANES answers linked by rule (respondent ${a.donor_seqn})` : "Recorded on the ward"} · {fmt(a.recorded_at, tz)}</span>
+      <span className="small muted">{a.source_dataset === "raha_portal" ? "Patient portal" : a.donor_seqn ? `NHANES answers linked by rule (respondent ${a.donor_seqn})` : "Recorded by the care team"} · {fmt(a.recorded_at, tz)}</span>
     </div>)}</div>
   </Card>;
 }
@@ -339,7 +339,7 @@ function Handover({ s, t, role, names, chain, chainError, flags, onChange }: {
     const meds = [...new Set(s.facts.filter((f) => f[0] === "medication" && f[5] <= t).map((f) => f[2]))];
     const pendingLabs = [...new Set(s.facts.filter((f) => f[0] === "observation" && f[4] <= t && f[5] > t).map((f) => f[2] || f[1]))];
     const sbar = {
-      situation: `${s.profile?.display_name ?? s.patient_id}, ${s.age ?? "?"} ${s.sex}, ${s.service ?? "admitted"}; ${hrs(t - s.admit)} into the stay.`,
+      situation: `${s.profile?.display_name ?? s.patient_id}, ${s.age ?? "?"} ${s.sex}, ${s.service ?? "under care"}; ${hrs(t - s.admit)} into the stay.`,
       background: s.facts.filter((f) => f[0] === "diagnosis" && f[5] <= t).map((f) => f[2]).slice(0, 4),
       assessment: { open_flags: flags, latest_score: last ? `${last.instrument} ${last.total_score} (${last.severity_band})` : null,
         new_statements: newEv.map((e) => `${human(e.concept_code)} ${e.assertion_status} (${e.attributed_to.split("_")[0]})`) },
