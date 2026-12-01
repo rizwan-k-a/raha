@@ -68,7 +68,7 @@ function Status() {
   const { data, error, loading } = useAsync(() => api.overview(), []);
   if (error) return <span className="status"><i className="dot err" />Database unreachable</span>;
   if (loading || !data) return <span className="status"><i className="dot off" />Connecting to {DB_LABEL}</span>;
-  return <span className="status" title={`Audit chain head ${data.head?.hash ?? ""}`}><i className="dot" />Live · {DB_LABEL} · {data.counts.real_patients.toLocaleString()} real patients</span>;
+  return <span className="status" title={`Audit chain head ${data.head?.hash ?? ""}`}><i className="dot" /><span>Live<span className="more"> · {DB_LABEL}</span> · {data.counts.real_patients.toLocaleString()} real patients</span></span>;
 }
 
 export default function App() {
@@ -89,7 +89,7 @@ export default function App() {
   return <ToastProvider>
     <div className="shell">
       <header className="topbar">
-        <a className="brand" href="#/" aria-label="RAHA home"><Mark size={30} /><b>RAHA</b><span>Record Attribution and Health Architecture</span></a>
+        <a className="brand" href="#/" aria-label="RAHA home"><Mark size={30} /><b>RAHA</b></a>
         <nav className="roles" aria-label="Switch user">
           {ROLES.map((r) => <button key={r.id} aria-pressed={role === r.id} onClick={() => { window.location.hash = r.home; }}>
             <r.icon size={15} />{r.label}</button>)}

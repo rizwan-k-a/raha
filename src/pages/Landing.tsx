@@ -86,7 +86,7 @@ export function Landing() {
       <header className="lp-head">
         <div className="eyebrow">Start here</div>
         <h2>Who are you today?</h2>
-        <p>Pick a role. You can switch at any time from the bar at the top.</p>
+        <p>RAHA, the Record Attribution and Health Architecture, gives each person in a stay their own view. Pick a role; you can switch at any time from the bar at the top.</p>
       </header>
       <div className="role-cards four">
         {ROLES.map((r) => <a key={r.href} className="role-card" href={r.href}>
