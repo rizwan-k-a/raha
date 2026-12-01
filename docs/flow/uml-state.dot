@@ -1,0 +1,12 @@
+digraph states {
+graph [rankdir=LR, bgcolor="#FBF8F1", fontname="Helvetica", pad=0.4, nodesep=0.5, ranksep=0.9, splines=true , ranksep=0.7, nodesep=0.5];
+node [fontname="Helvetica", fontsize=12, color="#1C2A22", fontcolor="#1C2A22"];
+edge [fontname="Helvetica", fontsize=10, color="#8A7F66", fontcolor="#4B5B51", arrowsize=0.7];
+node [shape=box, style="rounded,filled", fillcolor="#DCE8DA", color="#2D5E45"];
+subgraph cluster_h {label=<<b>Handover note</b>>; labelloc=b; style=rounded; color="#2D5E45"; bgcolor="#F4EEDF";
+ h0 [shape=circle,label="",width=0.2,style=filled,fillcolor="#1C2A22"]; hD [label="Drafting"]; hS [label="Sealed\nentry: hash into audit chain"]; hA [label="Accepted\nentry: seal acceptance"]; hE [shape=doublecircle,label="",width=0.15,style=filled,fillcolor="#1C2A22"];
+ h0->hD [label="open stay"]; hD->hD [label="edit"]; hD->hS [label="send [as_of, from, to set]"]; hS->hA [label="accept / incoming psychiatrist"]; hA->hE;}
+subgraph cluster_r {label=<<b>Recorded fact or statement</b>>; labelloc=b; style=rounded; color="#2D5E45"; bgcolor="#F4EEDF";
+ r0 [shape=circle,label="",width=0.2,style=filled,fillcolor="#1C2A22"]; rN [label="Not yet recorded\n(event_time passed)"]; rR [label="Recorded\nvisible to as-of reads"]; rC [label="Corrected\nstill visible, linked"]; rE [shape=doublecircle,label="",width=0.15,style=filled,fillcolor="#1C2A22"];
+ r0->rN [label="event happens"]; rN->rR [label="written [recorded_at set]"]; rR->rC [label="new statement corrects or supersedes it"]; rR->rR [label="UPDATE / DELETE refused"]; rC->rE [label="stays forever"];}
+}
