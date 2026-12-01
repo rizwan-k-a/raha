@@ -522,3 +522,7 @@ textarea { min-height: 144px; resize: vertical; line-height: 1.5; }
 .loom-art .loom-handle { cursor: ns-resize; outline: none; }
 .loom-art .loom-handle:focus-visible line { stroke: var(--green-deep); stroke-width: 4; }
 .loom-art.dragging { cursor: ns-resize; user-select: none; }
+.loom-figure { margin: 0; display: grid; gap: var(--s2); width: 100%; }
+.loom-caption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); font-size: var(--fs-0); color: var(--ink-2); }
+.loom-caption .btn { margin-left: auto; }
+.loom-caption span { display: inline-flex; align-items: center; gap: var(--s1); }
