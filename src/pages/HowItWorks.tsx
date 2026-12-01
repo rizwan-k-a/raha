@@ -19,8 +19,8 @@ const COLS = [
     { b: "Sealed handovers", t: "The SBAR note is hashed and chained when sent, and again when the incoming doctor accepts it." },
   ] },
   { h: "What people see", boxes: [
-    { b: "Doctor on shift", t: "Slide through a stay and see only what was written down by that moment." },
-    { b: "Incoming doctor", t: "Read exactly what was handed over, then accept it on the record." },
+    { b: "Psychiatrist on shift", t: "Slide through a stay and see only what was written down by that moment." },
+    { b: "Incoming psychiatrist", t: "Read exactly what was handed over, then accept it on the record." },
     { b: "Patient", t: "PHQ-9 and own words, saved as patient-reported with the time sent." },
     { b: "Review panel", t: "Model results with intervals, and the live chain check." },
   ] },

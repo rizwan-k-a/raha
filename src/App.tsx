@@ -17,8 +17,8 @@ import { Mark } from "./pages/Art";
 export type Role = "patient" | "doctor" | "incoming" | "panel";
 export const ROLES: { id: Role; label: string; icon: ComponentType<{ size?: number }>; home: string }[] = [
   { id: "patient", label: "Patient", icon: UserRound, home: "#/patient" },
-  { id: "doctor", label: "Doctor on shift", icon: Stethoscope, home: "#/doctor" },
-  { id: "incoming", label: "Incoming doctor", icon: ArrowLeftRight, home: "#/incoming" },
+  { id: "doctor", label: "Psychiatrist on shift", icon: Stethoscope, home: "#/doctor" },
+  { id: "incoming", label: "Incoming psychiatrist", icon: ArrowLeftRight, home: "#/incoming" },
   { id: "panel", label: "Review panel", icon: UsersRound, home: "#/panel" },
 ];
 
@@ -29,7 +29,7 @@ const NAV: Record<Role, NavItem[]> = {
     { href: "#/patient/record", label: "What I have shared", icon: BookOpenText },
   ],
   doctor: [
-    { href: "#/doctor", label: "Ward list", icon: LayoutList },
+    { href: "#/doctor", label: "Caseload", icon: LayoutList },
     { href: "#/doctor/tour", label: "First shift tour", icon: Award },
   ],
   incoming: [{ href: "#/incoming", label: "Handovers waiting", icon: Inbox }],
@@ -105,8 +105,8 @@ export default function App() {
             })}</nav>
           </div>
           {(role === "doctor" || role === "incoming") && <div className="who">
-            <div className="field"><label htmlFor="n1">Doctor on shift</label><input id="n1" type="text" value={names.onShift} onChange={(e) => names.setOnShift(e.target.value)} /></div>
-            <div className="field" style={{ marginTop: "var(--s1)" }}><label htmlFor="n2">Incoming doctor</label><input id="n2" type="text" value={names.incoming} onChange={(e) => names.setIncoming(e.target.value)} /></div>
+            <div className="field"><label htmlFor="n1">Psychiatrist on shift</label><input id="n1" type="text" value={names.onShift} onChange={(e) => names.setOnShift(e.target.value)} /></div>
+            <div className="field" style={{ marginTop: "var(--s1)" }}><label htmlFor="n2">Incoming psychiatrist</label><input id="n2" type="text" value={names.incoming} onChange={(e) => names.setIncoming(e.target.value)} /></div>
             <p className="small muted" style={{ marginTop: "var(--s1)" }}>Names go into the sealed handover. Demo sign-in only.</p>
           </div>}
           {role === "patient" && <div className="who">Patients see only their own record. This demo lets you pick one of the five authored patients.</div>}

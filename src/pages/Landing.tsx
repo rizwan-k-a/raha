@@ -11,7 +11,7 @@ import { LoomTree } from "./Art";
 
 const ROLES = [
   { href: "#/patient", icon: UserRound, title: "I am a patient", text: "Answer the PHQ-9 and say how you are in your own words. Your care team sees it, stamped with the time you sent it." },
-  { href: "#/doctor", icon: Stethoscope, title: "I am the doctor on shift", text: "Read a stay as it stood at any moment, see who said what, and hand over with a sealed note." },
+  { href: "#/doctor", icon: Stethoscope, title: "I am the psychiatrist on shift", text: "Read a patient's record as it stood at any moment, see who said what, act on item 9 flags, and hand over with a sealed note." },
   { href: "#/incoming", icon: ArrowLeftRight, title: "I am taking over", text: "Open the handovers waiting for you, read what you were told, and accept them on the record." },
   { href: "#/panel", icon: UsersRound, title: "I am reviewing the project", text: "Results with confidence intervals, the live audit chain, and how the system is built." },
 ];
@@ -31,11 +31,11 @@ export function Landing() {
     {/* 1 · hero */}
     <section className="lp-hero">
       <div className="lp-hero-copy rise">
-        <div className="eyebrow">Psychiatric records that remember who said what, and when</div>
+        <div className="eyebrow">Psychiatric risk prediction you can trust</div>
         <h1>A record should know what it knew, and when it knew it.</h1>
-        <p className="lede">RAHA keeps two times on every fact: when it happened and when it was written down. Doctors read a stay exactly as it stood at any moment, every statement carries its speaker, and every write is sealed in a hash chain.</p>
+        <p className="lede">RAHA is a psychiatric record that keeps two times on every fact: when it happened and when it was written down. A patient's PHQ-9 and own words, a relative's worry and a psychiatrist's note each keep their speaker, a positive item 9 shows crisis help at once, and every write is sealed in a hash chain.</p>
         <div className="btn-row lp-cta">
-          <a className="btn primary lg" href="#/doctor">Open the ward list <ArrowRight size={16} /></a>
+          <a className="btn primary lg" href="#/doctor">Open the caseload <ArrowRight size={16} /></a>
           <a className="btn lg" href="#/doctor/tour">New here? Take the first-shift tour</a>
         </div>
         <dl className="lp-facts">
@@ -57,7 +57,7 @@ export function Landing() {
         <p>They store when something happened, and quietly forget when anyone could have known it. Three things go wrong.</p>
       </header>
       <div className="lp-three">
-        <article><span className="lp-ic"><Clock3 size={18} /></span><h3>Models peek at the future</h3><p>A blood test drawn at 2 a.m. but resulted at 9 a.m. counts as known at 2 a.m. A model trained that way looks better in testing than it will ever be on the ward.</p></article>
+        <article><span className="lp-ic"><Clock3 size={18} /></span><h3>Models peek at the future</h3><p>A blood test drawn at 2 a.m. but resulted at 9 a.m. counts as known at 2 a.m. A model trained that way looks better in testing than it will ever be in clinic.</p></article>
         <article><span className="lp-ic"><UsersRound size={18} /></span><h3>Voices blur together</h3><p>“Denies cannabis”, a roommate's report and a urine screen sit in one note. Who said what, and what contradicts what, is lost.</p></article>
         <article><span className="lp-ic"><LockKeyhole size={18} /></span><h3>Corrections overwrite</h3><p>When an automated summary misreads a non-trough lithium level, an edit hides that the wrong advice was ever there.</p></article>
       </div>
@@ -71,7 +71,7 @@ export function Landing() {
       <header className="lp-head">
         <div className="eyebrow">The proof</div>
         <h2>Measured, not promised.</h2>
-        <p>Same eICU stays, same gradient-boosting model, death before discharge predicted 24 hours in. Cross-validated with 95% intervals from 1,000 patient-level bootstrap resamples.</p>
+        <p>Open data has no psychiatric outcomes with both clocks, so the leak is measured as a proof of concept on 1,621 real ICU patients (eICU): death before discharge, predicted 24 hours in. Same model, cross-validated, 95% intervals from 1,000 patient-level bootstrap resamples.</p>
       </header>
       <div className="lp-proof">
         <div className="lp-stat"><b className="num">{leak.val ? leak.val.value.toFixed(3) : "…"}</b><span>AUROC in validation when the model is trained on everything in the stay.</span></div>
