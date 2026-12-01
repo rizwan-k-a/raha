@@ -351,3 +351,64 @@ ON CONFLICT DO NOTHING;
 CREATE INDEX IF NOT EXISTS source_documents_encounter_id_idx ON loom.source_documents (encounter_id);
 CREATE INDEX IF NOT EXISTS assessments_encounter_id_idx ON loom.assessments (encounter_id);
 CREATE INDEX IF NOT EXISTS evidence_records_document_id_idx ON loom.evidence_records (document_id);
+
+-- ===== cache for raha_stays (applied as migration raha_stay_hours_cache, 1 Dec 2026) =====
+-- Speed up raha_stays on a cold free-tier database: the per-hour recording histogram for the
+-- twelve real showcase stays never changes (their source data is fixed), so it is computed once
+-- into app.stay_hours. Authored stays, which take new check-ins, are still counted live.
+CREATE TABLE IF NOT EXISTS app.stay_hours (encounter_id text PRIMARY KEY, hours jsonb NOT NULL, computed_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE app.stay_hours ENABLE ROW LEVEL SECURITY;
+
+INSERT INTO app.stay_hours (encounter_id, hours)
+SELECT s.encounter_id,
+  (SELECT jsonb_agg(COALESCE(b.c, 0) ORDER BY g) FROM generate_series(1, 24) g LEFT JOIN (
+      SELECT width_bucket(extract(epoch FROM f.recorded_at), extract(epoch FROM w.admit), extract(epoch FROM w.discharge) + 1, 24) AS hr, count(*) AS c
+        FROM loom.all_facts f
+       WHERE f.patient_id = w.patient_id AND f.fact_type IN ('diagnosis','observation','medication','document','assessment')
+         AND f.event_time BETWEEN w.admit AND w.discharge
+       GROUP BY 1) b ON b.hr = g)
+FROM app.showcase s
+CROSS JOIN LATERAL app.stay_window(s.encounter_id) w
+WHERE NOT w.authored
+ON CONFLICT (encounter_id) DO UPDATE SET hours = EXCLUDED.hours, computed_at = now();
+
+CREATE OR REPLACE FUNCTION public.raha_stays()
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+SELECT COALESCE(jsonb_agg(x ORDER BY x->>'authored' DESC, (x->>'ord')::int), '[]') FROM (
+  SELECT jsonb_build_object(
+    'encounter_id', s.encounter_id, 'ord', s.ord, 'patient_id', w.patient_id,
+    'authored', w.authored,
+    'cohort', CASE WHEN p.source_dataset = 'eicu_crd_demo' THEN 'eicu' WHEN p.source_dataset = 'raha_authored' THEN 'authored' ELSE 'mimic' END,
+    'split', COALESCE(ds.split, CASE WHEN w.authored THEN 'authored_demo' END),
+    'hospital_id', p.hospital_id, 'sex', p.sex,
+    'age', (extract(year FROM w.admit) - p.birth_year)::int,
+    'service', e.service,
+    'admit', app.ms(w.admit), 'index', app.ms(w.index_time), 'discharge', app.ms(w.discharge),
+    'open', e.end_time IS NULL,
+    'name', ap.display_name, 'city', ap.city, 'summary', ap.summary,
+    'statements', (SELECT count(*) FROM loom.evidence_records ev JOIN loom.source_documents d USING (document_id) WHERE d.encounter_id = s.encounter_id),
+    'item9', EXISTS (SELECT 1 FROM loom.assessments a WHERE a.encounter_id = s.encounter_id AND a.item9_positive),
+    'handovers', (SELECT count(*) FROM app.handovers h WHERE h.encounter_id = s.encounter_id),
+    'pending', (SELECT count(*) FROM app.handovers h WHERE h.encounter_id = s.encounter_id
+                  AND NOT EXISTS (SELECT 1 FROM app.handover_acceptances a WHERE a.handover_id = h.handover_id)),
+    'recorded_by_hour', COALESCE(
+      (SELECT sh.hours FROM app.stay_hours sh WHERE sh.encounter_id = s.encounter_id),
+      (SELECT jsonb_agg(COALESCE(b.c, 0) ORDER BY g) FROM generate_series(1, 24) g LEFT JOIN (
+          SELECT width_bucket(extract(epoch FROM f.recorded_at), extract(epoch FROM w.admit), extract(epoch FROM w.discharge) + 1, 24) AS hr, count(*) AS c
+            FROM loom.all_facts f
+           WHERE f.patient_id = w.patient_id AND f.fact_type IN ('diagnosis','observation','medication','document','assessment')
+             AND f.event_time BETWEEN w.admit AND w.discharge
+           GROUP BY 1) b ON b.hr = g))
+  ) AS x
+  FROM app.showcase s
+  CROSS JOIN LATERAL app.stay_window(s.encounter_id) w
+  JOIN loom.patients p ON p.patient_id = w.patient_id
+  JOIN loom.encounters e ON e.encounter_id = s.encounter_id
+  LEFT JOIN rpt.data_split ds ON ds.patient_id = w.patient_id
+  LEFT JOIN app.authored_profiles ap ON ap.patient_id = w.patient_id
+) q
+$function$;
