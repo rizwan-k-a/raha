@@ -35,14 +35,17 @@ for c in ["Obs","Med","Dx","Asm","Doc"]: d+=f'{c} -> Fact [arrowhead=empty, arro
 d+="}"
 out["uml-class"]=d
 # ---------- Activity ----------
-d=head("activity","TB",', ranksep=0.45, nodesep=0.5')
-d+=f'node [shape=box, style="rounded,filled", fillcolor="{GSOFT}", color="{GREEN}"];\n'
-d+='start [shape=circle, label="", width=0.25, style=filled, fillcolor="#1C2A22"];\nend [shape=doublecircle, label="", width=0.2, style=filled, fillcolor="#1C2A22"];\n'
-d+=f'subgraph cluster_p {{label=<<b>Patient</b>>; style="rounded,dashed"; color="{LINE}"; a1 [label="Answer PHQ-9 and write in own words"]; a2 [label="Submit check-in"];}}\n'
-d+=f'subgraph cluster_s {{label=<<b>RAHA database</b>>; style="rounded,dashed"; color="{LINE}"; a3 [label="Save as patient-reported\\nwith recorded_at = now"]; a4 [label="Write audit entry\\n(SHA-256 chain)"]; q1 [shape=diamond, label="Item 9\\npositive?", fillcolor="white"]; a5 [label="Show Tele-MANAS 14416 and 112,\\nflag stay for care team", fillcolor="{GOLDS}"]; m1 [shape=diamond, label="", width=0.3, height=0.3, fillcolor="white"];}}\n'
-d+=f'subgraph cluster_d {{label=<<b>Psychiatrist on shift</b>>; style="rounded,dashed"; color="{LINE}"; a6 [label="Open caseload, sorted by risk"]; a7 [label="Read record as of time t\\n(recorded_at <= t)"]; a8 [label="Write SBAR handover"]; a9 [label="Send: note hashed and sealed"];}}\n'
-d+=f'subgraph cluster_i {{label=<<b>Incoming psychiatrist</b>>; style="rounded,dashed"; color="{LINE}"; b1 [label="Read the sealed handover\\nand the same as-of record"]; q2 [shape=diamond, label="Content\\nclear?", fillcolor="white"]; b2 [label="Accept: acceptance sealed"]; b3 [label="Ask the sender, then re-read"];}}\n'
-for e in ["start->a1","a1->a2","a2->a3","a3->a4","a4->q1",'q1->a5 [label="yes"]','q1->m1 [label="no"]',"a5->m1","m1->a6","a6->a7","a7->a8","a8->a9","a9->b1","b1->q2",'q2->b2 [label="yes"]','q2->b3 [label="no"]',"b3->b1","b2->end"]:
+# Swimlanes as side-by-side columns: cross-lane edges do not push ranks, so the diagram stays short.
+d=head("activity","TB",', newrank=true, ranksep=0.32, nodesep=0.35, pad=0.25')
+d+=f'node [shape=box, style="rounded,filled", fillcolor="{GSOFT}", color="{GREEN}", fontsize=11, margin="0.12,0.05"];\n'
+d+='start [shape=circle, label="", width=0.22, style=filled, fillcolor="#1C2A22"];\nend [shape=doublecircle, label="", width=0.16, style=filled, fillcolor="#1C2A22"];\n'
+lane=lambda n,t,body: f'subgraph cluster_{n} {{label=<<b>{t}</b>>; style="rounded,dashed"; color="{LINE}"; {body}}}\n'
+d+=lane("p","Patient",'start; a1 [label="Answer PHQ-9\\nand own words"]; a2 [label="Submit check-in"];')
+d+=lane("s","RAHA database",f'a3 [label="Save, recorded_at = now\\nseal in SHA-256 chain"]; q1 [shape=diamond, label="Item 9\\n> 0?", fillcolor="white", margin=0.02]; a5 [label="Show Tele-MANAS 14416, 112\\nflag the stay", fillcolor="{GOLDS}"];')
+d+=lane("d","Psychiatrist on shift",'a6 [label="Open caseload\\n(sorted by risk)"]; a7 [label="Read record as of t\\n(recorded_at <= t)"]; a8 [label="Write SBAR handover"]; a9 [label="Send: hashed and sealed"];')
+d+=lane("i","Incoming psychiatrist",'b1 [label="Read sealed handover\\n+ same as-of record"]; q2 [shape=diamond, label="Clear?", fillcolor="white", margin=0.02]; b2 [label="Accept: sealed"]; b3 [label="Ask sender"]; end;')
+d+='{rank=same; start; }\n{rank=same; a1; a3; a6; b1;}\na1 -> a3 -> a6 -> b1 [style=invis];\n'
+for e in ["start->a1","a1->a2",'a2->a3 [constraint=false]',"a3->q1",'q1->a5 [label="yes"]','q1->a6 [label="no", constraint=false]','a5->a6 [constraint=false]',"a6->a7","a7->a8","a8->a9",'a9->b1 [constraint=false]',"b1->q2",'q2->b2 [label="yes"]','q2->b3 [label="no"]','b3->b1 [constraint=false]',"b2->end"]:
     d+=e+";\n"
 d+="}"
 out["uml-activity"]=d
