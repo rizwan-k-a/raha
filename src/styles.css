@@ -533,6 +533,8 @@ textarea { min-height: 144px; resize: vertical; line-height: 1.5; }
 .flow-index a { padding: var(--s0) var(--s2); border: 1px solid var(--line); border-radius: 999px; font-size: var(--fs-0); color: var(--green-deep); text-decoration: none; background: var(--surface); }
 .flow-index a:hover { background: var(--green-soft); }
 .flow-list { display: grid; gap: var(--s3); }
-.flow-list section { scroll-margin-top: var(--s6); }
+.flow-group { scroll-margin-top: var(--s6); margin-bottom: var(--s5); }
+.flow-group h2 { font: 600 var(--fs-3)/1.2 var(--font-display); color: var(--green-deep); margin-bottom: var(--s1); }
+.flow-group > p { margin-bottom: var(--s3); }
 .flow-figure { margin-top: var(--s2); overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #FBF8F1; }
 .flow-figure img { display: block; width: 100%; min-width: 640px; height: auto; }
