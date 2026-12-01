@@ -19,7 +19,9 @@ function rng(seed: number) {
 // The cut sweeps up and down the tree like a time loom being rewound and replayed. Branches below the
 // cut are drawn solid (written down), branches above stay faint (not yet recorded); a knot flashes gold
 // the moment the cut passes it. Warp threads flow toward the trunk and a shuttle runs along the beam.
-// With reduced motion the picture holds still at one moment.
+// Grab the gold line (or tap anywhere on the tree) to take over: it becomes a before/after slider
+// between "not yet recorded" and "written down". Arrow keys move it too. With reduced motion the
+// line waits for the reader instead of sweeping.
 function useSweep(lo: number, hi: number, period = 16000) {
   const still = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const [t, setT] = useState(0);
@@ -44,6 +46,7 @@ function useSweep(lo: number, hi: number, period = 16000) {
     return () => cancelAnimationFrame(raf);
   }, [still, visible]);
   if (still) return { cut: 300, t: 0, still: true, ref };
+
   const phase = (t % period) / period; // 0..1
   const ease = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2); // 0 → 1 → 0
   return { cut: hi - (hi - lo) * ease, t, still: false, ref };
@@ -51,7 +54,17 @@ function useSweep(lo: number, hi: number, period = 16000) {
 
 export function LoomTree() {
   const W = 560, H = 520;
-  const { cut, t, still, ref } = useSweep(118, 404);
+  const LO = 118, HI = 404;
+  const sweep = useSweep(LO, HI);
+  const { t, still, ref } = sweep;
+  const [manual, setManual] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const cut = manual ?? sweep.cut;
+  const clamp = (y: number) => Math.min(HI, Math.max(LO, y));
+  const toY = (clientY: number) => {
+    const r = ref.current!.getBoundingClientRect();
+    return clamp(((clientY - r.top) / r.height) * H);
+  };
   const r = rng(7);
   const baseY = 470, trunkTop = 300;
   const warps = Array.from({ length: 13 }, (_, i) => 90 + i * 31);
@@ -72,7 +85,11 @@ export function LoomTree() {
   const known = branches.filter((b) => b.ey >= cut).length;
   const shuttle = still ? 0 : 0.5 - 0.5 * Math.cos((t / 2600) * Math.PI);
   const labelBelow = cut + 44 < baseY - 8;
-  return <svg ref={ref} className="loom-art" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A time loom: threads gather into a tree of record branches, and a gold line sweeps through time. Branches below the line were written down by that moment; branches above were not yet recorded.">
+  return <svg ref={ref} className={`loom-art ${dragging ? "dragging" : ""}`} viewBox={`0 0 ${W} ${H}`} role="group"
+    aria-label="A time loom: threads gather into a tree of record branches. Drag the gold line through time: branches below it were written down by that moment, branches above were not yet recorded."
+    onClick={(e) => { if (!dragging) setManual(toY(e.clientY)); }}
+    onPointerMove={(e) => { if (dragging) setManual(toY(e.clientY)); }}
+    onPointerUp={() => setDragging(false)} onPointerCancel={() => setDragging(false)}>
     <defs>
       <clipPath id="above"><rect x="0" y="0" width={W} height={cut} /></clipPath>
       <clipPath id="below"><rect x="0" y={cut} width={W} height={H - cut} /></clipPath>
@@ -110,16 +127,33 @@ export function LoomTree() {
       const dist = Math.abs(b.ey - cut);
       return dist < 22 ? <circle key={i} cx={b.ex} cy={b.ey} r={7 + (22 - dist) * 0.45} fill="none" stroke="#C99A2E" strokeWidth={2} opacity={(22 - dist) / 22} /> : null;
     })}
-    {/* the as-of line */}
-    <line x1="34" x2={W - 34} y1={cut} y2={cut} stroke="#C99A2E" strokeWidth="3" />
-    <circle cx="34" cy={cut} r="7" fill="#C99A2E" />
-    <circle cx="34" cy={cut} r="3" fill="#FBF8F1" />
-    <text x="48" y={cut - 10} fontSize="15" fontWeight="600" fill="#7A5C0E" style={{ fontFamily: "var(--font-text)" }}>as of {still ? "this moment" : clock}</text>
-    <text x={W - 48} y={cut - 10} fontSize="13" fontWeight="600" textAnchor="end" fill="#2D5E45" style={{ fontFamily: "var(--font-text)", fontVariantNumeric: "tabular-nums" }}>{known} of {branches.length} known</text>
+    {/* the as-of line: a before/after handle */}
+    <g className="loom-handle" role="slider" tabIndex={0} aria-label="As-of moment" aria-orientation="vertical"
+      aria-valuemin={0} aria-valuemax={72} aria-valuenow={Math.round(hoursIn)} aria-valuetext={`as of ${clock}, ${known} of ${branches.length} statements written down`}
+      onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture(e.pointerId); setDragging(true); setManual(toY(e.clientY)); }}
+      onKeyDown={(e) => {
+        const step = e.shiftKey ? 40 : 12;
+        if (e.key === "ArrowUp") { e.preventDefault(); setManual(clamp(cut - step)); }
+        if (e.key === "ArrowDown") { e.preventDefault(); setManual(clamp(cut + step)); }
+        if (e.key === "Home") { e.preventDefault(); setManual(HI); }
+        if (e.key === "End") { e.preventDefault(); setManual(LO); }
+      }}>
+      <rect x="0" y={cut - 24} width={W} height="48" fill="transparent" style={{ touchAction: "none", cursor: "ns-resize" }} />
+      <line x1="34" x2={W - 34} y1={cut} y2={cut} stroke="#C99A2E" strokeWidth="3" />
+      <g transform={`translate(${W - 34} ${cut})`} style={{ touchAction: "none", cursor: "ns-resize" }}>
+        <rect x="-36" y="-14" width="36" height="28" rx="14" fill="#C99A2E" />
+        <path d="M-18 -7 l-5 5 h10 z M-18 7 l-5 -5 h10 z" fill="#FBF8F1" />
+      </g>
+      <circle cx="34" cy={cut} r="7" fill="#C99A2E" />
+      <circle cx="34" cy={cut} r="3" fill="#FBF8F1" />
+    </g>
+    <text x="48" y={cut - 10} fontSize="15" fontWeight="600" fill="#7A5C0E" style={{ fontFamily: "var(--font-text)", pointerEvents: "none" }}>as of {still && manual === null ? "this moment" : clock}</text>
+    <text x={W - 80} y={cut - 10} fontSize="13" fontWeight="600" textAnchor="end" fill="#2D5E45" style={{ fontFamily: "var(--font-text)", fontVariantNumeric: "tabular-nums", pointerEvents: "none" }}>{known} of {branches.length} known</text>
     {labelBelow && <>
       <text x="48" y={cut + 26} fontSize="13" fill="#4B5B51" style={{ fontFamily: "var(--font-text)" }}>written down:</text>
       <text x="48" y={cut + 44} fontSize="13" fill="#4B5B51" style={{ fontFamily: "var(--font-text)" }}>what a doctor could act on</text>
     </>}
+    {manual === null && <text x={W / 2} y={H - 6} fontSize="13" textAnchor="middle" fill="#4B5B51" style={{ fontFamily: "var(--font-text)", pointerEvents: "none" }}>drag the gold line</text>}
     {cut > 70 && <text x="48" y="30" fontSize="13" fill="#6E7A70" style={{ fontFamily: "var(--font-text)" }}>not yet recorded: hidden from people and models</text>}
   </svg>;
 }
