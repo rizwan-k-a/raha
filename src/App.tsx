@@ -7,7 +7,7 @@ import { PageHead, ToastProvider, useAsync } from "./ui/kit";
 import { HEADS, headFor, type Head } from "./pages/heads";
 import { Mark } from "./pages/Art";
 import { Login } from "./pages/Login";
-import { ACCOUNTS, canOpen, signOut, useSession, type Account } from "./auth";
+import { ACCOUNTS, canOpen, signOut, useSession, type Account, type AccountRole } from "./auth";
 import { toggleTheme, useTheme } from "./theme";
 
 const Landing = lazy(() => import("./pages/Landing").then((m) => ({ default: m.Landing })));
@@ -29,8 +29,6 @@ const System = lazy(() => import("./pages/System").then((m) => ({ default: m.Sys
 
 export type Role = "patient" | "doctor" | "incoming" | "panel";
 
-/** PATIENT ZERO is bound to the first authored stay. */
-export const PATIENT_ZERO_STAY = "AE0001";
 
 type NavItem = { href: string; label: string; icon: ComponentType<{ size?: number }> };
 type NavGroup = { title: string; items: NavItem[] };
@@ -45,7 +43,7 @@ const PATIENT: NavItem[] = [
   { href: "#/patient/record", label: "What I have shared", icon: BookOpenText },
 ];
 
-const NAV: Record<Account, NavGroup[]> = {
+const NAV: Record<AccountRole, NavGroup[]> = {
   raha: [
     { title: "Administrator", items: [
       { href: "#/panel/system", label: "System", icon: ServerCog },
@@ -108,7 +106,7 @@ function ThemeButton() {
 function PageFallback({ hash, account }: { hash: string; account: Account }) {
   const key = headFor(hash);
   const head: Head | null = key ? HEADS[key] : null;
-  const patientHead = account === "patient" && (key === "checkin" || key === "shared");
+  const patientHead = ACCOUNTS[account].role === "patient" && (key === "checkin" || key === "shared");
   return <div aria-busy="true">
     {head ? <PageHead {...head} eyebrow={patientHead ? "\u00a0" : head.eyebrow} />
       : <div className="skeleton" style={{ height: 56, maxWidth: 480, marginBottom: "var(--s4)" }} />}
@@ -127,7 +125,7 @@ function NoAccess({ home }: { home: string }) {
 function route(hash: string, account: Account, names: ReturnType<typeof useDoctorNames>) {
   const parts = hash.replace(/^#\/?/, "").split("/");
   const seg = parts[0];
-  if (seg === "patient") return <PatientPage view={parts[1] === "record" ? "record" : "checkin"} fixed={account === "patient" ? PATIENT_ZERO_STAY : undefined} />;
+  if (seg === "patient") return <PatientPage view={parts[1] === "record" ? "record" : "checkin"} fixed={ACCOUNTS[account].role === "patient" ? ACCOUNTS[account].stay : undefined} />;
   if (seg === "doctor" && parts[1] === "tour") return <Tour />;
   if (seg === "doctor" || seg === "incoming") return parts[1] === "stay" && parts[2]
     ? <RecordPage encounter={decodeURIComponent(parts[2])} role={seg} names={names} />
@@ -172,7 +170,8 @@ export default function App() {
   const page = atRoot ? null : allowed ? route(hash, session.account, names) : <NoAccess home={home} />;
   const seg = hash.replace(/^#\/?/, "").split("/")[0];
   const showNames = allowed && (seg === "doctor" || seg === "incoming");
-  const groups = NAV[session.account];
+  const role = ACCOUNTS[session.account].role;
+  const groups = NAV[role];
   const isCurrent = (href: string) => hash === href
     || (href !== "#/panel" && href !== "#/doctor" && href !== "#/patient" && href !== "#/incoming" && hash.startsWith(href + "/"))
     || (href === "#/doctor" && hash.startsWith("#/doctor/stay"))
@@ -208,8 +207,8 @@ export default function App() {
             <div className="field" style={{ marginTop: "var(--s1)" }}><label htmlFor="n2">Incoming psychiatrist</label><input id="n2" type="text" value={names.incoming} onChange={(e) => names.setIncoming(e.target.value)} /></div>
             <p className="small muted" style={{ marginTop: "var(--s1)" }}>Names go into the sealed handover.</p>
           </div>}
-          {session.account === "patient" && <div className="who">You see only your own record.</div>}
-          {session.account === "raha" && !showNames && <div className="who">Everything here is read live from {DB_LABEL}.</div>}
+          {role === "patient" && <div className="who">You see only your own record.</div>}
+          {role === "raha" && !showNames && <div className="who">Everything here is read live from {DB_LABEL}.</div>}
           </div>
         </aside>
         <main id="main" tabIndex={-1}><Suspense fallback={<PageFallback hash={hash} account={session.account} />}>{page}</Suspense></main>
