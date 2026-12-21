@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import { Card, PageHead } from "../ui/kit";
+import { HEADS } from "./heads";
 
 type D = { id: string; file: string; title: string; text: string };
 const GROUPS: { id: string; name: string; lede: string; items: D[] }[] = [
@@ -29,8 +30,7 @@ const GROUPS: { id: string; name: string; lede: string; items: D[] }[] = [
 
 export function Flow() {
   return <>
-    <PageHead eyebrow="Design" title="Flow"
-      lede="UML, DFD and ER diagrams for RAHA, from a patient's check-in to a sealed psychiatric handover. Data stores and classes map to the real tables in the live database." />
+    <PageHead {...HEADS.flow} />
     <nav className="flow-index" aria-label="Diagram groups">
       {GROUPS.map((g) => <a key={g.id} href={`#/flow/${g.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(`flow-${g.id}`)?.scrollIntoView({ behavior: "smooth" }); }}>{g.name} · {g.items.length}</a>)}
     </nav>

@@ -1,5 +1,6 @@
 import { Clock3, Database, GitBranch, ShieldCheck } from "lucide-react";
 import { Card, PageHead } from "../ui/kit";
+import { HEADS } from "./heads";
 
 const COLS = [
   { h: "Sources", boxes: [
@@ -28,12 +29,11 @@ const COLS = [
 
 export function HowItWorks() {
   return <>
-    <PageHead eyebrow="Review panel · architecture" title="How RAHA is built"
-      lede="A loom of records, a tree of links between them, and a vault that seals every write. The website talks to one live PostgreSQL database on Supabase in Mumbai through nine named functions; it cannot read or change tables directly." />
+    <PageHead {...HEADS.how} />
     <Card title="From source to screen">
       <div className="arch">
         {COLS.map((c) => <div className="col" key={c.h}>
-          <h4>{c.h}</h4>
+          <h3>{c.h}</h3>
           {c.boxes.map((x) => <div key={x.b} className={`box ${c.db ? "db" : ""}`}><b>{x.b}</b>{x.t}</div>)}
         </div>)}
       </div>

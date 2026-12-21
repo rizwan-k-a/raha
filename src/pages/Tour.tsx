@@ -5,6 +5,7 @@ import {
 import { api } from "../data/api";
 import type { StaySummary } from "../data/types";
 import { LoadState, PageHead, useAsync } from "../ui/kit";
+import { HEADS } from "./heads";
 
 // A guided first shift for a new doctor. The alerts are built from the live caseload; the steps open
 // real pages. Progress is kept in this browser only.
@@ -109,8 +110,7 @@ export function Tour() {
   const toggle = (id: string) => setDone((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id]));
 
   return <>
-    <PageHead eyebrow="Psychiatrist on shift · first shift" title="Your first shift, step by step"
-      lede="Seven short checks that cover everything RAHA asks of a doctor: what each alert means, what to look at, and where to click. Each step opens the real page; tick it off when you have done it." />
+    <PageHead {...HEADS.tour} />
 
     <div className="tour-score card" aria-live="polite">
       <div className="tour-badge"><Award size={26} /></div>
@@ -124,7 +124,7 @@ export function Tour() {
 
     <div className="tour">
       <section className="card tour-inbox" aria-labelledby="inbox-h">
-        <div className="card-head"><h3 id="inbox-h"><Bell size={16} style={{ verticalAlign: -3 }} /> Your alerts right now</h3><span className="tag line num">{alerts.length}</span></div>
+        <div className="card-head"><h2 id="inbox-h" className="card-title"><Bell size={16} style={{ verticalAlign: -3 }} /> Your alerts right now</h2><span className="tag line num">{alerts.length}</span></div>
         <p className="small muted" style={{ marginTop: "calc(-1 * var(--s1))", marginBottom: "var(--s2)" }}>Built from the live caseload, most urgent first</p>
         <LoadState error={error} loading={loading} what="your alerts" retry={reload} />
         <div className="tour-alerts">
@@ -152,8 +152,8 @@ export function Tour() {
             </button>
             {isOpen && <div className="tour-step-body">
               <div className="tour-cols">
-                <div><h4>What to check</h4><ul>{s.check.map((c) => <li key={c}><Circle size={8} />{c}</li>)}</ul></div>
-                <div><h4>How to check it</h4><ol>{s.how.map((c) => <li key={c}>{c}</li>)}</ol></div>
+                <div><h3>What to check</h3><ul>{s.check.map((c) => <li key={c}><Circle size={8} />{c}</li>)}</ul></div>
+                <div><h3>How to check it</h3><ol>{s.how.map((c) => <li key={c}>{c}</li>)}</ol></div>
               </div>
               <div className="btn-row">
                 <a className="btn primary" href={s.href(stays)}><s.icon size={15} />{s.go}</a>

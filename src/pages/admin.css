@@ -1,0 +1,121 @@
+/* Admin pages (Calculations, System). Colours come only from theme variables so dark and light both work. */
+
+.calc-page,
+.sys-page { display: grid; gap: var(--s5); }
+.calc-page > .page-head,
+.sys-page > .page-head { margin-bottom: 0; }
+
+.calc-page code,
+.sys-page code,
+.calc-mono { font-family: var(--font-mono); font-size: 0.92em; overflow-wrap: anywhere; }
+
+.calc-prose { max-width: 75ch; color: var(--ink-2); line-height: 1.6; }
+.calc-prose + .calc-prose { margin-top: var(--s1); }
+
+/* ---------------------------------------------------------------- sections and contents */
+.calc-section { display: grid; gap: var(--s3); scroll-margin-top: var(--s4); }
+/* Long reference pages: a section is laid out only when it nears the screen, and keeps its last size after.
+   The inline padding gives focus rings room inside the section's paint containment. */
+.calc-section { content-visibility: auto; contain-intrinsic-size: auto 800px; padding-inline: var(--s1); margin-inline: calc(-1 * var(--s1)); }
+@media print { .calc-section { content-visibility: visible; } }
+.calc-section-head { display: grid; gap: var(--s1); max-width: 75ch; padding-top: var(--s2); border-top: 1px solid var(--line); }
+.calc-section-head h2 { font-size: var(--fs-3); line-height: 1.2; }
+.calc-section-head h2:focus { outline: none; }
+.calc-section-head h2:focus-visible { outline: 2px solid var(--loom); outline-offset: 4px; }
+.calc-section-head p { color: var(--ink-2); line-height: 1.6; }
+
+.calc-toc ol { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: var(--s1); padding: 0; margin: 0; }
+.calc-toc a { display: flex; gap: var(--s1); align-items: baseline; padding: var(--s1) var(--s2); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); text-decoration: none; font-size: var(--fs-0); }
+.calc-toc a:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.calc-toc a:focus-visible { outline: 2px solid var(--river); outline-offset: 2px; }
+.calc-toc .n { color: var(--ink-3); font-variant-numeric: tabular-nums; min-width: 2ch; }
+
+.calc-source { display: flex; gap: var(--s1); align-items: flex-start; font-size: var(--fs-0); color: var(--ink-3); max-width: 75ch; }
+.calc-source svg { flex: none; margin-top: 2px; }
+
+/* ---------------------------------------------------------------- pipeline (intro and System process) */
+.calc-pipe { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: var(--s2); padding: 0; margin: 0; counter-reset: pipe; }
+.calc-pipe li { position: relative; display: grid; gap: var(--s0); align-content: start; padding: var(--s2); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); counter-increment: pipe; }
+.calc-pipe li::before { content: counter(pipe); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink-2); font-size: var(--fs-0); font-weight: 600; margin-bottom: var(--s1); }
+.calc-pipe b { color: var(--ink); font-size: var(--fs-0); }
+.calc-pipe span { color: var(--ink-2); font-size: var(--fs-0); line-height: 1.5; }
+
+/* ---------------------------------------------------------------- schema map */
+.calc-schemas { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s3); }
+.calc-schemas .card { display: grid; gap: var(--s2); align-content: start; }
+.calc-chips { display: flex; flex-wrap: wrap; gap: var(--s1); list-style: none; padding: 0; margin: 0; }
+.calc-chips li { padding: 0 var(--s1); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-0); line-height: 1.8; }
+
+/* ---------------------------------------------------------------- definition lists */
+.calc-dl { display: grid; grid-template-columns: minmax(112px, 152px) minmax(0, 1fr); gap: var(--s1) var(--s3); margin: 0; font-size: var(--fs-0); }
+.calc-dl dt { color: var(--ink-3); font-weight: 600; padding-top: var(--s0); }
+.calc-dl dd { margin: 0; color: var(--ink); line-height: 1.6; max-width: 75ch; min-width: 0; }
+.calc-dl dd ul { margin: 0; padding-left: var(--s2); }
+.calc-dl dd li + li { margin-top: var(--s0); }
+
+.calc-formula { margin: 0; padding: var(--s1) var(--s2); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); font-family: var(--font-mono); font-size: var(--fs-0); line-height: 1.7; white-space: pre-wrap; overflow-x: auto; max-width: 75ch; }
+.calc-formula code { font-size: inherit; }
+
+.calc-live { display: grid; gap: var(--s0); padding: var(--s1) var(--s2); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); max-width: 75ch; }
+.calc-live b { font-variant-numeric: tabular-nums; }
+
+.calc-list { display: grid; gap: var(--s3); }
+.calc-item { display: grid; gap: var(--s2); }
+
+/* ---------------------------------------------------------------- tables */
+.calc-table caption { caption-side: top; text-align: left; padding-bottom: var(--s1); color: var(--ink-3); font-size: var(--fs-0); }
+.calc-table tr { cursor: auto; }
+.calc-table td { vertical-align: top; }
+.calc-table th.num,
+.calc-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calc-table th[scope="rowgroup"] { background: var(--surface-2); color: var(--ink); text-align: left; }
+.calc-table th[scope="row"] { font-weight: 600; color: var(--ink); text-align: left; white-space: normal; }
+.calc-table .calc-wide { min-width: 240px; max-width: 60ch; overflow-wrap: anywhere; }
+.calc-table .calc-ci { display: block; color: var(--ink-3); font-size: var(--fs-0); }
+.calc-table .calc-hit { font-weight: 700; color: var(--ink); }
+.sys-checks { table-layout: fixed; min-width: 720px; }
+.sys-checks .c-call { width: 20%; }
+.sys-checks .c-purpose { width: 30%; }
+.sys-checks .c-status { width: 11%; }
+.sys-checks .c-num { width: 9%; }
+.sys-checks .c-ret { width: 21%; }
+.sys-checks .calc-wide { min-width: 0; max-width: none; }
+
+.calc-findings { display: grid; gap: var(--s1); margin: 0; padding-left: var(--s3); max-width: 75ch; color: var(--ink-2); line-height: 1.6; }
+.calc-findings li:first-child { color: var(--ink); font-size: var(--fs-1); }
+
+/* ---------------------------------------------------------------- chain check */
+.calc-chain { display: grid; gap: var(--s2); }
+.calc-hash { font-family: var(--font-mono); font-size: var(--fs-0); overflow-wrap: anywhere; color: var(--ink-2); }
+
+/* ---------------------------------------------------------------- System page */
+.sys-meta { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-size: var(--fs-0); color: var(--ink-2); }
+.sys-meta b { color: var(--ink); }
+
+.sys-bars { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+.sys-bar { display: grid; grid-template-columns: minmax(136px, 200px) minmax(0, 1fr) minmax(88px, auto); gap: var(--s2); align-items: center; font-size: var(--fs-0); }
+.sys-bar .label { color: var(--ink-2); }
+.sys-bar .value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+.sys-track { height: 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.sys-fill { height: 100%; border-radius: 999px; background: var(--river); }
+.sys-fill.green { background: var(--green); }
+.sys-fill.gold { background: var(--gold); }
+.sys-fill.plum { background: var(--plum); }
+.sys-fill.stone { background: var(--stone); }
+
+.sys-flow { display: grid; gap: var(--s2); }
+.sys-flow-row { display: grid; grid-template-columns: minmax(120px, 160px) minmax(0, 1fr); gap: var(--s2); align-items: start; }
+.sys-flow-row > b { font-size: var(--fs-0); color: var(--ink-3); padding-top: var(--s1); }
+.sys-nodes { display: flex; flex-wrap: wrap; gap: var(--s1); list-style: none; padding: 0; margin: 0; }
+.sys-nodes li { display: grid; gap: var(--s0); padding: var(--s1) var(--s2); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); font-size: var(--fs-0); color: var(--ink-2); max-width: 280px; }
+.sys-nodes li b { color: var(--ink); }
+.sys-arrow { display: flex; justify-content: center; color: var(--ink-3); }
+
+@media (max-width: 720px) {
+  .calc-dl { grid-template-columns: minmax(0, 1fr); }
+  .calc-dl dt { padding-top: var(--s1); }
+  .sys-bar { grid-template-columns: minmax(0, 1fr) minmax(72px, auto); }
+  .sys-bar .sys-track { grid-column: 1 / -1; grid-row: 2; }
+  .sys-flow-row { grid-template-columns: minmax(0, 1fr); }
+  .sys-flow-row > b { padding-top: 0; }
+}

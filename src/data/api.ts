@@ -1,33 +1,75 @@
 // One data layer for the whole app. It talks to the live Supabase database (project "raha", Mumbai)
 // through the functions in database/app/app_api.sql. If the network or the database is unreachable it
 // says so plainly; nothing on screen is invented.
-import { createClient } from "@supabase/supabase-js";
 import type { AuditRow, ChainEntry, Overview, Stay, StaySummary } from "./types";
 
 // Publishable (anon) key: safe in the browser. It can only call the raha_* functions; tables are not exposed.
-const URL = import.meta.env.VITE_SUPABASE_URL ?? "https://vnnlqsvxraljspgkouwn.supabase.co";
+const URL = (import.meta.env.VITE_SUPABASE_URL ?? "https://vnnlqsvxraljspgkouwn.supabase.co").replace(/\/+$/, "");
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? "sb_publishable_skPH6LtgozRco3kv4azVuA_WZVXpQm0";
+const HEADERS = { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json", Accept: "application/json" };
 
-export const supabase = createClient(URL, KEY, { auth: { persistSession: false } });
 export const DB_LABEL = "Supabase · raha · Mumbai";
 
-// A free-tier database can be slow on its first query after a quiet spell, so a read that times out is tried once more.
-async function rpc<T>(fn: string, args?: Record<string, unknown>, attempt = 0): Promise<T> {
-  const { data, error } = await supabase.rpc(fn, args ?? {});
-  if (error) {
-    const retryable = /statement timeout|fetch failed|Failed to fetch|network/i.test(error.message);
-    if (attempt === 0 && retryable && READS.has(fn)) return rpc<T>(fn, args, 1);
-    throw new Error(error.message);
-  }
-  return data as T;
-}
 const READS = new Set(["raha_overview", "raha_stays", "raha_stay", "raha_handovers", "raha_audit_tail", "raha_verify_chain"]);
+const RETRYABLE = /statement timeout|fetch failed|Failed to fetch|network/i;
+
+// The app only calls database functions, so it posts straight to PostgREST's /rpc endpoint instead of
+// shipping the full Supabase SDK. A free-tier database can be slow on its first query after a quiet
+// spell, so a read that times out or loses the network is tried once more.
+async function rpc<T>(fn: string, args?: Record<string, unknown>, attempt = 0): Promise<T> {
+  const again = attempt === 0 && READS.has(fn);
+  let res: Response;
+  try {
+    res = await fetch(`${URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: HEADERS, body: JSON.stringify(args ?? {}) });
+  } catch (e) {
+    if (again) return rpc<T>(fn, args, 1);
+    throw new Error(`Failed to fetch: ${(e as Error).message}`);
+  }
+  const text = await res.text();
+  let body: unknown = null;
+  try { body = text ? JSON.parse(text) : null; } catch { /* a gateway error page is not JSON */ }
+  if (!res.ok) {
+    const detail = body && typeof body === "object" && "message" in body ? String((body as { message: unknown }).message) : "";
+    const message = detail || `${res.status} ${res.statusText || "error"}`;
+    if (again && (RETRYABLE.test(message) || res.status === 502 || res.status === 503 || res.status === 504)) return rpc<T>(fn, args, 1);
+    throw new Error(message);
+  }
+  if (text && body === null && text.trim() !== "null") throw new Error(`The database returned an unreadable reply to ${fn}.`);
+  return body as T;
+}
+
+// Data a page will ask for first, requested while that page's code is still downloading (see App.tsx).
+// The page's first matching call takes the request already on the wire; every later call, and any call
+// marked fresh, goes to the database again.
+const early = new Map<string, Promise<unknown>>();
+function startEarly(key: string, start: () => Promise<unknown>) {
+  if (early.has(key)) return;
+  const p = start();
+  p.catch(() => undefined);
+  early.set(key, p);
+  setTimeout(() => { if (early.get(key) === p) early.delete(key); }, 20_000);
+}
+function takeEarly<T>(key: string, start: () => Promise<T>, fresh?: boolean): Promise<T> {
+  const p = early.get(key);
+  early.delete(key);
+  return p && !fresh ? (p as Promise<T>) : start();
+}
+const readStay = (encounter: string) => rpc<Stay>("raha_stay", { p_encounter: encounter });
+const readHandovers = (encounter: string) => rpc<ChainEntry[]>("raha_handovers", { p_encounter: encounter });
+
+/** Start loading a record and its handovers before the record page's code arrives. */
+export function prefetchStay(encounter: string) {
+  startEarly(`stay:${encounter}`, () => readStay(encounter));
+  startEarly(`handovers:${encounter}`, () => readHandovers(encounter));
+}
+
+type ReadOpts = { fresh?: boolean };
 
 export const api = {
   overview: () => rpc<Overview>("raha_overview"),
   stays: () => rpc<StaySummary[]>("raha_stays"),
-  stay: (encounter: string) => rpc<Stay>("raha_stay", { p_encounter: encounter }),
-  handovers: (encounter: string) => rpc<ChainEntry[]>("raha_handovers", { p_encounter: encounter }),
+  stay: (encounter: string, opts?: ReadOpts) => takeEarly(`stay:${encounter}`, () => readStay(encounter), opts?.fresh),
+  handovers: (encounter: string, opts?: ReadOpts) => takeEarly(`handovers:${encounter}`, () => readHandovers(encounter), opts?.fresh),
   auditTail: (limit = 12) => rpc<AuditRow[]>("raha_audit_tail", { p_limit: limit }),
   verifyChain: () => rpc<{ events: number; broken_entries: number; chain_valid: boolean; head_hash: string; checked_at: number }>("raha_verify_chain"),
   submitCheckin: (encounter: string, phq9: number[], text: string, statements: unknown[]) =>

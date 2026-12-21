@@ -4,6 +4,9 @@ import { BarSparkline } from "@/components/charts/sparkline";
 import { api } from "../data/api";
 import type { StaySummary } from "../data/types";
 import { cohortLabel, fmtDate, LoadState, PageHead, splitLabel, tzFor, useAsync } from "../ui/kit";
+import { HEADS } from "./heads";
+import { wardDoc } from "../lib/docs";
+import { ExportMenu } from "../ui/ExportMenu";
 import type { Role } from "../App";
 
 const FILTERS = [
@@ -24,14 +27,16 @@ export function Ward({ role }: { role: Role }) {
   const pendingTotal = (data ?? []).reduce((a, s) => a + s.pending, 0);
 
   return <>
-    <PageHead eyebrow={incoming ? "Incoming psychiatrist" : "Psychiatrist on shift"}
-      title={incoming ? "Handovers waiting for you" : "Caseload"}
+    <PageHead eyebrow={incoming ? "Incoming psychiatrist" : HEADS.caseload.eyebrow}
+      title={incoming ? "Handovers waiting for you" : HEADS.caseload.title}
       lede={incoming
         ? `${pendingTotal} handover${pendingTotal === 1 ? "" : "s"} not yet accepted. Open a stay to read exactly what you were told, then accept it on the record.`
-        : "Five present-day psychiatric patients from an Indian setting, then twelve real ICU and hospital stays used for the proof of concept, most from the locked test set. Red flags mark a positive PHQ-9 item 9. The bars show when facts were written down."}>
+        : HEADS.caseload.lede}>
       <div className="filters" role="group" aria-label="Filter stays">
         {FILTERS.map((f) => <button key={f.id} className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
       </div>
+      {data && <ExportMenu fileName={incoming ? "raha-handovers-waiting" : "raha-caseload"}
+        build={() => wardDoc(rows, { title: incoming ? "Handovers waiting" : "Caseload", view: FILTERS.find((f) => f.id === filter)?.label })} />}
     </PageHead>
     <LoadState error={error} loading={loading} what="the caseload" retry={reload} />
     {data && <div className="card scroll-x">

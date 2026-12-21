@@ -3,12 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F4EEDF" />
+    <meta name="theme-color" content="#0A0E0B" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="description" content="RAHA: a psychiatric record that remembers who said what, and when it was written down." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,500;0,600&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("raha.theme");
+          if (t !== "dark" && t !== "light") t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          document.documentElement.dataset.theme = t;
+          document.documentElement.style.colorScheme = t;
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "light" ? "#EEF0F2" : "#0A0E0B");
+        } catch (e) {}
+      })();
+    </script>
     <title>RAHA · Record Attribution and Health Architecture</title>
   </head>
   <body>

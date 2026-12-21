@@ -67,16 +67,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export const useToast = () => useContext(ToastCtx);
 
 // ---------------------------------------------------------------- small pieces
+// `eyebrow` is kept for callers but rendered as a context line under the title, not as a kicker above it.
 export function PageHead({ eyebrow, title, lede, children }: { eyebrow?: ReactNode; title: string; lede?: ReactNode; children?: ReactNode }) {
   return <header className="page-head">
-    <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{lede && <p>{lede}</p>}</div>
+    <div><h1>{title}</h1>{eyebrow && <div className="page-context">{eyebrow}</div>}{lede && <p>{lede}</p>}</div>
     {children && <div className="btn-row">{children}</div>}
   </header>;
 }
 
+/** Card titles are h2 on a page whose next level is the card, and h3 inside a titled section, so heading levels never skip. */
+export const HeadingLevel = createContext<2 | 3>(2);
+
 export function Card({ title, sub, actions, children, className }: { title?: ReactNode; sub?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+  const H = useContext(HeadingLevel) === 3 ? "h3" : "h2";
   return <section className={`card ${className ?? ""}`}>
-    {(title || actions) && <div className="card-head"><div>{title && <h3>{title}</h3>}{sub && <p>{sub}</p>}</div>{actions && <div className="btn-row">{actions}</div>}</div>}
+    {(title || actions) && <div className="card-head"><div>{title && <H className="card-title">{title}</H>}{sub && <p>{sub}</p>}</div>{actions && <div className="btn-row">{actions}</div>}</div>}
     {children}
   </section>;
 }

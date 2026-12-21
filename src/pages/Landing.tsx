@@ -1,20 +1,11 @@
 import { useMemo, useState } from "react";
-import {
-  ArrowLeftRight, ArrowRight, Clock3, LifeBuoy, Link2, LockKeyhole, ShieldCheck, ShieldX, Stethoscope, UserRound, UsersRound,
-} from "lucide-react";
+import { ArrowRight, Calculator, Clock3, LifeBuoy, Link2, LockKeyhole, ServerCog, ShieldCheck, ShieldX, UsersRound } from "lucide-react";
 import { api } from "../data/api";
 import { fmt, human, useAsync, useToast, WhoTag } from "../ui/kit";
 import { LoomTree } from "./Art";
 
-// Landing page. Structure follows a problem → live product → proof → choose-your-role funnel:
+// Overview for the RAHA account. Structure: claim → problem → live product → proof → where to go next.
 // every number and every statement below is read from the live database, nothing is placeholder copy.
-
-const ROLES = [
-  { href: "#/patient", icon: UserRound, title: "I am a patient", text: "Answer the PHQ-9 and say how you are in your own words. Your care team sees it, stamped with the time you sent it." },
-  { href: "#/doctor", icon: Stethoscope, title: "I am the psychiatrist on shift", text: "Read a patient's record as it stood at any moment, see who said what, act on item 9 flags, and hand over with a sealed note." },
-  { href: "#/incoming", icon: ArrowLeftRight, title: "I am taking over", text: "Open the handovers waiting for you, read what you were told, and accept them on the record." },
-  { href: "#/panel", icon: UsersRound, title: "I am reviewing the project", text: "Results with confidence intervals, the live audit chain, and how the system is built." },
-];
 
 const DEMO_STAY = "AE0005"; // authored case: denial, then a positive drug screen, then disclosure
 
@@ -31,7 +22,6 @@ export function Landing() {
     {/* 1 · hero */}
     <section className="lp-hero">
       <div className="lp-hero-copy rise">
-        <div className="eyebrow">Psychiatric risk prediction you can trust</div>
         <h1>A record should know what it knew, and when it knew it.</h1>
         <p className="lede">RAHA is a psychiatric record that keeps two times on every fact: when it happened and when it was written down. A patient's PHQ-9 and own words, a relative's worry and a psychiatrist's note each keep their speaker, a positive item 9 shows crisis help at once, and every write is sealed in a hash chain.</p>
         <div className="btn-row lp-cta">
@@ -52,7 +42,6 @@ export function Landing() {
     {/* 2 · problem */}
     <section className="lp-band">
       <header className="lp-head">
-        <div className="eyebrow">The problem</div>
         <h2>Most records only keep one clock.</h2>
         <p>They store when something happened, and quietly forget when anyone could have known it. Three things go wrong.</p>
       </header>
@@ -69,7 +58,6 @@ export function Landing() {
     {/* 4 · proof */}
     <section className="lp-band">
       <header className="lp-head">
-        <div className="eyebrow">The proof</div>
         <h2>Measured, not promised.</h2>
         <p>Open data has no psychiatric outcomes with both clocks, so the leak is measured as a proof of concept on 1,621 real ICU patients (eICU): death before discharge, predicted 24 hours in. Same model, cross-validated, 95% intervals from 1,000 patient-level bootstrap resamples.</p>
       </header>
@@ -81,18 +69,16 @@ export function Landing() {
       </div>
     </section>
 
-    {/* 5 · choose a role */}
+    {/* 5 · where to go next */}
     <section className="lp-band">
       <header className="lp-head">
-        <div className="eyebrow">Start here</div>
-        <h2>Who are you today?</h2>
-        <p>RAHA, the Record Attribution and Health Architecture, gives each person in a stay their own view. Pick a role; you can switch at any time from the bar at the top.</p>
+        <h2>Where to look next</h2>
+        <p>Each number on this page comes from a query you can open. The system map shows the connections; the calculations page shows every formula and the database objects it reads.</p>
       </header>
-      <div className="role-cards four">
-        {ROLES.map((r) => <a key={r.href} className="role-card" href={r.href}>
-          <span className="ic"><r.icon size={18} /></span><h3>{r.title}</h3><p>{r.text}</p>
-          <span className="go">Open <ArrowRight size={14} /></span>
-        </a>)}
+      <div className="lp-next">
+        <a className="lp-next-card" href="#/panel/system"><span className="lp-ic"><ServerCog size={18} /></span><h3>System and connections</h3><p>Every service, schema and RPC, timed live, with the audit chain head.</p><span className="go">Open <ArrowRight size={14} /></span></a>
+        <a className="lp-next-card" href="#/panel/calc"><span className="lp-ic"><Calculator size={18} /></span><h3>How each number is calculated</h3><p>AUROC, bootstrap intervals, the as-of filter and the PHQ-9 bands, traced to the notebook and SQL.</p><span className="go">Open <ArrowRight size={14} /></span></a>
+        <a className="lp-next-card" href="#/doctor/tour"><span className="lp-ic"><UsersRound size={18} /></span><h3>Walk a first shift</h3><p>The doctor's view, step by step, on a real caseload.</p><span className="go">Open <ArrowRight size={14} /></span></a>
       </div>
     </section>
 
@@ -121,7 +107,6 @@ function LiveDemo() {
 
   return <section className="lp-band lp-demo">
     <header className="lp-head">
-      <div className="eyebrow">The product, live</div>
       <h2>Drag the thread. Watch the record change its mind.</h2>
       <p>Tenzin, 22, a fictional engineering student, arrives with voices and persecutory beliefs. This is his stay as stored in the database, filtered to what had been written down by the moment you choose.</p>
     </header>

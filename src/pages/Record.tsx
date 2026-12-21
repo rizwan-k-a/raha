@@ -1,22 +1,25 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, startTransition, Suspense, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle, ArrowLeft, BadgeCheck, CalendarClock, FileText, FlaskConical, Lock, Pause, Pill, Play, ShieldAlert, ShieldCheck, Signature, Unlink2,
 } from "lucide-react";
-import { AreaChart, Area } from "@/components/charts/area-chart";
-import { LineChart, Line } from "@/components/charts/line-chart";
-import { Grid } from "@/components/charts/grid";
-import { XAxis } from "@/components/charts/x-axis";
-import { ChartTooltip } from "@/components/charts/tooltip";
-import { ReferenceArea } from "@/components/charts/reference-area";
 import { api, verifyEntries } from "../data/api";
 import type { ChainEntry, Fact, Stay } from "../data/types";
 import { recheck } from "../lib/nlp";
+import { stayDoc } from "../lib/docs";
+import { ExportMenu } from "../ui/ExportMenu";
 import {
   ASSERT_TONE, Card, cohortLabel, fmt, hrs, human, LoadState, PageHead, pct, short, splitLabel, tzFor, tzLabel, useAsync, useToast, WhoTag,
 } from "../ui/kit";
 import type { Role } from "../App";
 
 type Names = { onShift: string; incoming: string };
+
+// Charts load on their own, so the record's text is not held back by the chart kit; each slot keeps the chart's size.
+const RecordingChart = lazy(() => import("./RecordCharts").then((m) => ({ default: m.RecordingChart })));
+const PhqChart = lazy(() => import("./RecordCharts").then((m) => ({ default: m.PhqChart })));
+const RECORDING_RATIO = "4 / 1";
+const PHQ_RATIO = "5 / 1";
+const ChartSlot = ({ ratio }: { ratio: string }) => <div className="skeleton" style={{ width: "100%", aspectRatio: ratio }} aria-hidden="true" />;
 const TYPES = ["diagnosis", "observation", "medication", "document", "assessment"] as const;
 const PLURAL: Record<string, string> = { diagnosis: "Diagnoses", observation: "Results and scales", medication: "Medicine orders", document: "Notes", assessment: "Questionnaires" };
 
@@ -36,6 +39,10 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
   const span = Math.max(s.discharge - s.admit, 1);
   const [t, setT] = useState(s.authored ? s.discharge : s.index);
   const [playing, setPlaying] = useState(false);
+  // Paint the header first; the long body follows as interruptible work, so the patient's name and
+  // summary are on screen before the rest of the record is built.
+  const [bodyReady, setBodyReady] = useState(false);
+  useEffect(() => { startTransition(() => setBodyReady(true)); }, []);
 
   useEffect(() => {
     if (!playing) return;
@@ -83,9 +90,12 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
     : `${s.sex}, ${s.age ?? "age unknown"} · ${cohortLabel(s.cohort, s.hospital_id)} · ${s.service ?? "general psychiatry"}`;
 
   return <>
-    <PageHead eyebrow={<>{role === "incoming" ? "Incoming psychiatrist" : "Psychiatrist on shift"} · {s.encounter_id}</>} title={title} lede={lede}>{back}</PageHead>
+    <PageHead eyebrow={<>{role === "incoming" ? "Incoming psychiatrist" : "Psychiatrist on shift"} · {s.encounter_id}</>} title={title} lede={lede}>
+      {back}
+      <ExportMenu build={() => stayDoc(s, { asOf: t, audience: "doctor", handovers: chain })} fileName={`raha-stay-${s.encounter_id}`} />
+    </PageHead>
 
-    <div className="stack">
+    {!bodyReady ? <div className="stack" aria-busy="true"><div className="skeleton" style={{ height: 89 }} /><div className="skeleton" style={{ height: 233 }} /></div> : <div className="stack">
       <div className="btn-row" style={{ alignItems: "center" }}>
         <span className={`tag ${s.authored ? "plum" : s.split === "held_out_test" ? "gold" : "line"}`}>{splitLabel(s.split, s.cohort)}</span>
         {s.authored ? <span className="small muted">Authored by the RAHA team to show the workflow on present-day dates. Fictional person; never used to train or test a model.</span>
@@ -111,30 +121,22 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
         <div className="loom-ends"><span>Care began {fmt(s.admit, tz)}</span><span>Gold ticks: notes signed</span><span>{s.open ? "Now" : "Discharged"} {fmt(s.discharge, tz)}</span></div>
 
         <div style={{ marginTop: "var(--s3)" }}>
-          <AreaChart data={chart} aspectRatio="4 / 1" margin={{ top: 13, right: 13, bottom: 34, left: 13 }}>
-            <Grid horizontal />
-            <ReferenceArea x1={new Date(t)} x2={new Date(s.discharge)} fill="var(--gold-soft)" fillOpacity={0.55} fadeEdges={false} />
-            <Area dataKey="happened" fill="var(--gold-bright)" stroke="var(--gold-bright)" fillOpacity={0.18} />
-            <Area dataKey="recorded" fill="var(--green)" stroke="var(--green)" fillOpacity={0.28} />
-            <XAxis />
-            <ChartTooltip rows={(pt) => [
-              { color: "var(--gold-bright)", label: "Had happened", value: Number(pt.happened) },
-              { color: "var(--green)", label: "Written down", value: Number(pt.recorded) },
-            ]} />
-          </AreaChart>
+          <Suspense fallback={<ChartSlot ratio={RECORDING_RATIO} />}>
+            <RecordingChart data={chart} t={t} discharge={s.discharge} ratio={RECORDING_RATIO} />
+          </Suspense>
           <p className="small muted">Gold: facts that had happened. Green: facts written down. The gap is what a model trained on event time quietly uses before anyone could know it. Shaded: after the moment you are reading.</p>
         </div>
       </Card>
 
       <div className="compare">
         <div>
-          <h4>As of this moment (what RAHA shows)</h4>
+          <h3>As of this moment (what RAHA shows)</h3>
           <div className="stat"><b>{v.asof.length.toLocaleString()}</b><span>facts written down by {fmt(t, tz)}</span></div>
           <div style={{ marginTop: "var(--s2)" }}>{TYPES.map((k) => <div className="kv" key={k}><span>{PLURAL[k] ?? human(k)}</span><b>{v.a[k] ?? 0}</b></div>)}</div>
           {v.early.length > 0 && <p className="small muted" style={{ marginTop: "var(--s1)" }}>Includes {v.early.length} order{v.early.length > 1 ? "s" : ""} written before the dose was due, so this column can be larger than the other.</p>}
         </div>
         <div>
-          <h4>Event-time shortcut (what a leaky model sees)</h4>
+          <h3>Event-time shortcut (what a leaky model sees)</h3>
           <div className="stat gold"><b>{v.evt.length.toLocaleString()}</b><span>facts that had happened, <b>{v.late.length}</b> not yet written down</span></div>
           <div style={{ marginTop: "var(--s2)" }}>{TYPES.map((k) => <div className="kv" key={k}><span>{PLURAL[k] ?? human(k)}</span><b>{v.e[k] ?? 0}{(v.e[k] ?? 0) > (v.a[k] ?? 0) && <span className="tag gold" style={{ marginLeft: "var(--s-1)" }}>+{(v.e[k] ?? 0) - (v.a[k] ?? 0)} early</span>}</b></div>)}</div>
         </div>
@@ -170,7 +172,7 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
 
       <Handover s={s} t={t} role={role} names={names} chain={chain} chainError={chainError} flags={flags.map((f) => f.text)}
         onChange={() => { reloadChain(); reloadStay(); }} />
-    </div>
+    </div>}
   </>;
 }
 
@@ -234,12 +236,9 @@ function Scores({ s, t }: { s: Stay; t: number }) {
   const phq = all.filter((a) => a.instrument === "PHQ-9");
   return <Card title="Rating scales" sub="PHQ-9 (depression, 0 to 27) and GAD-7 (anxiety, 0 to 21). Item 9 asks about thoughts of death or self-harm.">
     {phq.length >= 2 && <div style={{ marginBottom: "var(--s2)" }}>
-      <LineChart data={phq.map((a) => ({ date: new Date(a.recorded_at), score: a.total_score }))} aspectRatio="5 / 1" margin={{ top: 21, right: 21, bottom: 34, left: 21 }}>
-        <Grid horizontal />
-        <Line dataKey="score" stroke="var(--green)" strokeWidth={2.5} showMarkers />
-        <XAxis />
-        <ChartTooltip rows={(pt) => [{ color: "var(--green)", label: "PHQ-9 total", value: Number(pt.score) }]} />
-      </LineChart>
+      <Suspense fallback={<ChartSlot ratio={PHQ_RATIO} />}>
+        <PhqChart data={phq.map((a) => ({ date: new Date(a.recorded_at), score: a.total_score }))} ratio={PHQ_RATIO} />
+      </Suspense>
     </div>}
     <div className="rows">{all.map((a) => <div key={a.assessment_id} className="kv" style={{ alignItems: "center" }}>
       <span><b>{a.instrument} {a.total_score}</b> <span className="muted">· {a.severity_band}</span>

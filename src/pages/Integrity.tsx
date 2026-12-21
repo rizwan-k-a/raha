@@ -3,6 +3,9 @@ import { FlaskConical, Link2, RotateCcw, ShieldCheck, ShieldX } from "lucide-rea
 import { api, verifyEntries } from "../data/api";
 import type { AuditRow } from "../data/types";
 import { Card, fmt, LoadState, PageHead, short, useAsync, useToast } from "../ui/kit";
+import { HEADS } from "./heads";
+import { integrityDoc } from "../lib/docs";
+import { ExportMenu } from "../ui/ExportMenu";
 
 export function Integrity() {
   const notify = useToast();
@@ -34,8 +37,10 @@ export function Integrity() {
 
   const c = ov.data?.counts;
   return <>
-    <PageHead eyebrow="Review panel · svault.audit_events" title="Every write leaves a sealed trail"
-      lede="Each audit entry stores a SHA-256 hash of its own contents plus the hash of the entry before it. Change one character anywhere and every later link stops matching. The database also refuses edits and deletes outright." />
+    <PageHead {...HEADS.integrity}>
+      {(ov.data || tail.data) && <ExportMenu fileName="raha-audit-trail"
+        build={() => integrityDoc({ counts: ov.data?.counts, head: ov.data?.head, rows: tail.data ?? [], mismatched: bad, tampered, chain: full })} />}
+    </PageHead>
     <LoadState error={ov.error} loading={ov.loading} what="the audit counts" retry={ov.reload} />
     {c && <div className="grid-3">
       <div className="card stat"><b className="num">{c.audit_events.toLocaleString()}</b><span>sealed audit entries</span></div>

@@ -1,0 +1,882 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T13:57:09+00:00",
+  "title": "Design System: RAHA",
+  "extensions": {
+    "colorMeta": {
+      "loom-ground": {
+        "role": "neutral",
+        "displayName": "Loom Ground",
+        "canonical": "oklch(15.8% 0.009 152.8)",
+        "tonalRamp": [
+          "#0A0C0A",
+          "#202220",
+          "#383C39",
+          "#585C59",
+          "#7D817E",
+          "#A2A6A3",
+          "#CCCECC",
+          "#EEEFEE"
+        ]
+      },
+      "loom-surface": {
+        "role": "neutral",
+        "displayName": "Loom Surface",
+        "canonical": "oklch(20.0% 0.014 153.9)",
+        "tonalRamp": [
+          "#090C0A",
+          "#1F2320",
+          "#363C38",
+          "#565D58",
+          "#7B827D",
+          "#A0A6A2",
+          "#CBCFCC",
+          "#EDEFEE"
+        ]
+      },
+      "loom-surface-raised": {
+        "role": "neutral",
+        "displayName": "Loom Surface Raised",
+        "canonical": "oklch(23.7% 0.017 155.7)",
+        "tonalRamp": [
+          "#090C0A",
+          "#1E231F",
+          "#363D38",
+          "#555D58",
+          "#7A837D",
+          "#9FA7A2",
+          "#CACFCC",
+          "#EDEFEE"
+        ]
+      },
+      "loom-field": {
+        "role": "neutral",
+        "displayName": "Loom Field",
+        "canonical": "oklch(17.9% 0.012 155.8)",
+        "tonalRamp": [
+          "#0A0C0A",
+          "#1F2320",
+          "#373C38",
+          "#575D58",
+          "#7C827E",
+          "#A1A6A2",
+          "#CBCFCC",
+          "#EDEFEE"
+        ]
+      },
+      "loom-line": {
+        "role": "neutral",
+        "displayName": "Loom Line",
+        "canonical": "oklch(30.3% 0.023 152.5)",
+        "tonalRamp": [
+          "#080C09",
+          "#1D241E",
+          "#343D36",
+          "#535E56",
+          "#79837B",
+          "#9EA7A0",
+          "#C9D0CB",
+          "#EDEFED"
+        ]
+      },
+      "loom-line-strong": {
+        "role": "neutral",
+        "displayName": "Loom Strong Line",
+        "canonical": "oklch(53.9% 0.033 149.7)",
+        "tonalRamp": [
+          "#070D08",
+          "#1B241C",
+          "#323E34",
+          "#515F53",
+          "#768578",
+          "#9CA99D",
+          "#C8D0C9",
+          "#ECEFED"
+        ]
+      },
+      "loom-ink": {
+        "role": "neutral",
+        "displayName": "Loom Ink",
+        "canonical": "oklch(94.1% 0.023 120.2)",
+        "tonalRamp": [
+          "#0B0C08",
+          "#21231B",
+          "#393C32",
+          "#595D51",
+          "#7F8276",
+          "#A3A69C",
+          "#CDCFC8",
+          "#EEEFEC"
+        ]
+      },
+      "loom-ink-muted": {
+        "role": "neutral",
+        "displayName": "Loom Muted Ink",
+        "canonical": "oklch(80.9% 0.030 130.8)",
+        "tonalRamp": [
+          "#090C07",
+          "#1F231A",
+          "#373D31",
+          "#565E50",
+          "#7B8375",
+          "#A0A79B",
+          "#CBCFC7",
+          "#EDEFEC"
+        ]
+      },
+      "loom-ink-faint": {
+        "role": "neutral",
+        "displayName": "Loom Faint Ink",
+        "canonical": "oklch(71.0% 0.029 135.0)",
+        "tonalRamp": [
+          "#090C07",
+          "#1E241B",
+          "#363D32",
+          "#555E51",
+          "#7B8376",
+          "#A0A79C",
+          "#CAD0C8",
+          "#EDEFEC"
+        ]
+      },
+      "loom-heading": {
+        "role": "neutral",
+        "displayName": "Loom Heading Ink",
+        "canonical": "oklch(95.3% 0.036 115.6)",
+        "tonalRamp": [
+          "#0B0C06",
+          "#212317",
+          "#3A3C2D",
+          "#5A5D4B",
+          "#7F8270",
+          "#A4A796",
+          "#CDCFC4",
+          "#EEEFEB"
+        ]
+      },
+      "loom-thread": {
+        "role": "primary",
+        "displayName": "Golden Loom Thread",
+        "canonical": "oklch(81.4% 0.145 119.1)",
+        "tonalRamp": [
+          "#0A0D01",
+          "#1F2501",
+          "#364000",
+          "#556309",
+          "#798935",
+          "#9EAD69",
+          "#C9D4A9",
+          "#ECF1E1"
+        ]
+      },
+      "loom-thread-hover": {
+        "role": "primary",
+        "displayName": "Loom Thread Glow",
+        "canonical": "oklch(86.8% 0.139 117.8)",
+        "tonalRamp": [
+          "#0A0D00",
+          "#202502",
+          "#374003",
+          "#56620F",
+          "#7B8938",
+          "#A0AC6A",
+          "#CAD3AA",
+          "#EDF1E1"
+        ]
+      },
+      "loom-thread-ink": {
+        "role": "primary",
+        "displayName": "Loom Thread Ink",
+        "canonical": "oklch(88.4% 0.117 117.0)",
+        "tonalRamp": [
+          "#0A0D00",
+          "#202502",
+          "#383F03",
+          "#57611B",
+          "#7C8746",
+          "#A1AB75",
+          "#CBD2AF",
+          "#EDF0E3"
+        ]
+      },
+      "loom-thread-soft": {
+        "role": "primary",
+        "displayName": "Loom Thread Wash",
+        "canonical": "oklch(27.3% 0.044 125.5)",
+        "tonalRamp": [
+          "#090D05",
+          "#1F2416",
+          "#363E2B",
+          "#565F49",
+          "#7B846E",
+          "#A0A895",
+          "#CBD0C3",
+          "#EDEFEA"
+        ]
+      },
+      "loom-gold": {
+        "role": "secondary",
+        "displayName": "Now Gold",
+        "canonical": "oklch(83.4% 0.141 85.4)",
+        "tonalRamp": [
+          "#110A00",
+          "#2C2003",
+          "#4A3706",
+          "#735603",
+          "#9D7B25",
+          "#BEA160",
+          "#DFCCA3",
+          "#F5EEDF"
+        ]
+      },
+      "loom-red": {
+        "role": "tertiary",
+        "displayName": "Ember Red",
+        "canonical": "oklch(69.6% 0.160 29.9)",
+        "tonalRamp": [
+          "#1F0000",
+          "#450402",
+          "#6A1910",
+          "#95382C",
+          "#BE6153",
+          "#DE8B7E",
+          "#F6BFB5",
+          "#FFE9E5"
+        ]
+      },
+      "loom-river": {
+        "role": "tertiary",
+        "displayName": "River",
+        "canonical": "oklch(75.9% 0.083 225.7)",
+        "tonalRamp": [
+          "#010D14",
+          "#022632",
+          "#0C4152",
+          "#2C6277",
+          "#55889D",
+          "#81ACBE",
+          "#B7D3DF",
+          "#E6F0F5"
+        ]
+      },
+      "loom-plum": {
+        "role": "tertiary",
+        "displayName": "Plum",
+        "canonical": "oklch(75.3% 0.098 302.6)",
+        "tonalRamp": [
+          "#0F0719",
+          "#271A39",
+          "#423059",
+          "#63507F",
+          "#8975A6",
+          "#AC9BC6",
+          "#D3C8E4",
+          "#F0ECF7"
+        ]
+      },
+      "loom-stone": {
+        "role": "tertiary",
+        "displayName": "Stone",
+        "canonical": "oklch(75.1% 0.022 101.1)",
+        "tonalRamp": [
+          "#0C0B07",
+          "#23221B",
+          "#3C3B31",
+          "#5D5B50",
+          "#828175",
+          "#A6A59B",
+          "#CFCEC7",
+          "#EFEEEC"
+        ]
+      },
+      "loom-bar": {
+        "role": "neutral",
+        "displayName": "Night Bar",
+        "canonical": "oklch(13.5% 0.008 157.1)",
+        "tonalRamp": [
+          "#0A0C0B",
+          "#202221",
+          "#383B39",
+          "#585C59",
+          "#7D817F",
+          "#A2A5A3",
+          "#CCCECD",
+          "#EEEFEE"
+        ]
+      },
+      "asgard-ground": {
+        "role": "neutral",
+        "displayName": "Silver Hall",
+        "canonical": "oklch(94.8% 0.005 258.3)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#212223",
+          "#393B3C",
+          "#595B5D",
+          "#7F8082",
+          "#A3A5A6",
+          "#CDCECF",
+          "#EEEEEF"
+        ]
+      },
+      "asgard-surface": {
+        "role": "neutral",
+        "displayName": "Asgard Surface",
+        "canonical": "oklch(98.8% 0.002 247.8)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#212222",
+          "#3A3A3B",
+          "#5A5B5B",
+          "#7F8081",
+          "#A4A4A5",
+          "#CDCECE",
+          "#EEEEEE"
+        ]
+      },
+      "asgard-surface-raised": {
+        "role": "neutral",
+        "displayName": "Asgard Surface Raised",
+        "canonical": "oklch(92.4% 0.006 255.5)",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#202223",
+          "#393B3D",
+          "#595B5E",
+          "#7E8083",
+          "#A3A5A7",
+          "#CCCECF",
+          "#EEEEEF"
+        ]
+      },
+      "asgard-field": {
+        "role": "neutral",
+        "displayName": "Asgard Field",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#5B5B5B",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "asgard-line": {
+        "role": "neutral",
+        "displayName": "Asgard Line",
+        "canonical": "oklch(86.2% 0.010 252.8)",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#202224",
+          "#383B3E",
+          "#585B5F",
+          "#7D8185",
+          "#A2A5A9",
+          "#CCCED0",
+          "#EEEEEF"
+        ]
+      },
+      "asgard-line-strong": {
+        "role": "neutral",
+        "displayName": "Asgard Strong Line",
+        "canonical": "oklch(61.6% 0.020 253.4)",
+        "tonalRamp": [
+          "#090B0F",
+          "#1E2227",
+          "#353B42",
+          "#555B64",
+          "#7A8189",
+          "#9FA5AD",
+          "#CACED3",
+          "#EDEFF0"
+        ]
+      },
+      "asgard-ink": {
+        "role": "neutral",
+        "displayName": "Steel Ink",
+        "canonical": "oklch(21.5% 0.017 252.5)",
+        "tonalRamp": [
+          "#090B0E",
+          "#1E2226",
+          "#363B41",
+          "#565B62",
+          "#7B8188",
+          "#A0A5AB",
+          "#CBCED2",
+          "#EDEEF0"
+        ]
+      },
+      "asgard-ink-muted": {
+        "role": "neutral",
+        "displayName": "Steel Muted Ink",
+        "canonical": "oklch(38.6% 0.023 250.9)",
+        "tonalRamp": [
+          "#080B0F",
+          "#1D2228",
+          "#343B43",
+          "#535C65",
+          "#79818B",
+          "#9EA5AE",
+          "#C9CED4",
+          "#EDEFF1"
+        ]
+      },
+      "asgard-ink-faint": {
+        "role": "neutral",
+        "displayName": "Steel Faint Ink",
+        "canonical": "oklch(47.1% 0.023 253.0)",
+        "tonalRamp": [
+          "#080B0F",
+          "#1D2228",
+          "#343B43",
+          "#545C65",
+          "#79818B",
+          "#9EA5AE",
+          "#C9CED4",
+          "#EDEFF1"
+        ]
+      },
+      "asgard-heading": {
+        "role": "neutral",
+        "displayName": "Steel Heading Ink",
+        "canonical": "oklch(19.7% 0.017 252.6)",
+        "tonalRamp": [
+          "#090B0E",
+          "#1E2226",
+          "#363B41",
+          "#565B62",
+          "#7B8188",
+          "#A0A5AB",
+          "#CBCED2",
+          "#EDEEF0"
+        ]
+      },
+      "asgard-crimson": {
+        "role": "primary",
+        "displayName": "Thor Crimson",
+        "canonical": "oklch(45.1% 0.162 18.7)",
+        "tonalRamp": [
+          "#1D0103",
+          "#45020E",
+          "#6B1621",
+          "#95363E",
+          "#BF5E63",
+          "#DE898B",
+          "#F6BDBD",
+          "#FFE8E8"
+        ]
+      },
+      "asgard-crimson-hover": {
+        "role": "primary",
+        "displayName": "Deep Crimson",
+        "canonical": "oklch(38.4% 0.137 18.0)",
+        "tonalRamp": [
+          "#1D0104",
+          "#410A12",
+          "#641F26",
+          "#8E3D43",
+          "#B66568",
+          "#D68E90",
+          "#F0C0C0",
+          "#FCE9E9"
+        ]
+      },
+      "asgard-crimson-soft": {
+        "role": "primary",
+        "displayName": "Crimson Wash",
+        "canonical": "oklch(92.7% 0.022 7.2)",
+        "tonalRamp": [
+          "#0F0A0A",
+          "#281F20",
+          "#423739",
+          "#645759",
+          "#8A7C7E",
+          "#ADA1A3",
+          "#D3CBCD",
+          "#F1EDEE"
+        ]
+      },
+      "asgard-olive": {
+        "role": "secondary",
+        "displayName": "Yggdrasil Olive",
+        "canonical": "oklch(48.3% 0.116 127.4)",
+        "tonalRamp": [
+          "#070E00",
+          "#192700",
+          "#2E4207",
+          "#4C6426",
+          "#718A4E",
+          "#97AE7B",
+          "#C5D4B3",
+          "#EBF1E4"
+        ]
+      },
+      "asgard-olive-ink": {
+        "role": "secondary",
+        "displayName": "Yggdrasil Olive Ink",
+        "canonical": "oklch(46.7% 0.108 125.2)",
+        "tonalRamp": [
+          "#080E00",
+          "#1B2602",
+          "#31410B",
+          "#506329",
+          "#758951",
+          "#9AAD7D",
+          "#C7D3B4",
+          "#ECF1E5"
+        ]
+      },
+      "asgard-gold": {
+        "role": "secondary",
+        "displayName": "Asgard Now Gold",
+        "canonical": "oklch(67.4% 0.124 86.1)",
+        "tonalRamp": [
+          "#110A00",
+          "#2C2002",
+          "#4B3702",
+          "#71560E",
+          "#997C37",
+          "#BBA169",
+          "#DCCCA9",
+          "#F4EEE1"
+        ]
+      },
+      "asgard-red": {
+        "role": "tertiary",
+        "displayName": "Asgard Ember Red",
+        "canonical": "oklch(50.0% 0.182 29.5)",
+        "tonalRamp": [
+          "#1E0100",
+          "#460100",
+          "#700D07",
+          "#9C3025",
+          "#C65B4C",
+          "#E58779",
+          "#FBBCB2",
+          "#FEE9E5"
+        ]
+      },
+      "asgard-river": {
+        "role": "tertiary",
+        "displayName": "Asgard River",
+        "canonical": "oklch(47.0% 0.076 236.3)",
+        "tonalRamp": [
+          "#000D16",
+          "#072535",
+          "#1A3F54",
+          "#376079",
+          "#5E869F",
+          "#88AAC0",
+          "#BBD1E0",
+          "#E8F0F5"
+        ]
+      },
+      "asgard-plum": {
+        "role": "tertiary",
+        "displayName": "Asgard Plum",
+        "canonical": "oklch(49.3% 0.100 303.0)",
+        "tonalRamp": [
+          "#0F0619",
+          "#281939",
+          "#42305A",
+          "#644F80",
+          "#8975A6",
+          "#AD9BC7",
+          "#D3C8E4",
+          "#F0ECF7"
+        ]
+      },
+      "asgard-bar": {
+        "role": "neutral",
+        "displayName": "Asgard Night Bar",
+        "canonical": "oklch(22.4% 0.016 252.5)",
+        "tonalRamp": [
+          "#090B0E",
+          "#1E2226",
+          "#363B41",
+          "#565B62",
+          "#7B8188",
+          "#A0A5AB",
+          "#CBCED2",
+          "#EDEEF0"
+        ]
+      },
+      "print-ink": {
+        "role": "neutral",
+        "displayName": "Print Ink",
+        "canonical": "oklch(0.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#5B5B5B",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "print-paper": {
+        "role": "neutral",
+        "displayName": "Print Paper",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#5B5B5B",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "print-rule": {
+        "role": "neutral",
+        "displayName": "Print Rule",
+        "canonical": "oklch(93.1% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#5B5B5B",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles, in Michroma."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles; 26px on long reference pages."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "RAHA on the sign-in screen and, at 16px, in the top bar."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sub-section and card titles in the reading face."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text, capped at 68-75ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, rail group names, table headers."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Hashes, encounter ids, SQL and formulas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pop-time-loom",
+        "value": "0 12px 32px rgb(0 0 0 / 0.45)",
+        "purpose": "Floating menus in the dark theme."
+      },
+      {
+        "name": "pop-asgard",
+        "value": "0 12px 32px rgb(20 26 33 / 0.16)",
+        "purpose": "Floating menus in the light theme."
+      },
+      {
+        "name": "selected-ring",
+        "value": "inset 0 0 0 1px var(--primary)",
+        "purpose": "Pressed account and patient choices; a ring, not elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Every state transition."
+      },
+      {
+        "name": "t-fast",
+        "value": "160ms",
+        "purpose": "Hover, press, border and colour changes."
+      },
+      {
+        "name": "t-med",
+        "value": "260ms",
+        "purpose": "Theme switch and card lift."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0ms",
+        "purpose": "All transitions and animations under prefers-reduced-motion; the loom art draws one still frame."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "grid-2-stack",
+        "value": "760px"
+      },
+      {
+        "name": "rail-to-strip",
+        "value": "900px"
+      },
+      {
+        "name": "sign-in-stack",
+        "value": "960px"
+      },
+      {
+        "name": "grid-3-stack",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action on a screen: thread green in Time Loom, crimson in Asgard.",
+      "html": "<button class=\"ds-btn-primary\">Open the caseload <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 24px; border-radius: 8px; border: 1px solid var(--primary, #B8CF5A); background: var(--primary, #B8CF5A); color: var(--on-primary, #0A0E0B); font-family: var(--font-text, \"Atkinson Hyperlegible Next Variable\", \"Segoe UI\", system-ui, sans-serif); font-size: 13px; font-weight: 600; cursor: pointer; transition: background 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-primary:hover { background: var(--primary-hover, #CCE070); border-color: var(--primary-hover, #CCE070); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--loom, #F2C14E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every other action: surface fill with a strong 1px boundary.",
+      "html": "<button class=\"ds-btn\">Verify the chain</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 24px; border-radius: 8px; border: 1px solid var(--line-strong, #617464); background: var(--surface, #111813); color: var(--ink, #E9EEDD); font-family: var(--font-text, \"Atkinson Hyperlegible Next Variable\", \"Segoe UI\", system-ui, sans-serif); font-size: 13px; font-weight: 600; cursor: pointer; transition: background 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn:hover { background: var(--surface-2, #18211B); } .ds-btn:focus-visible { outline: 2px solid var(--loom, #F2C14E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labelled well for typing; darker than the card in Time Loom, white in Asgard.",
+      "html": "<label class=\"ds-field\"><span>Username</span><input class=\"ds-input\" type=\"text\" value=\"DOCTOR\" /></label>",
+      "css": ".ds-field { display: grid; gap: 4px; font-family: var(--font-text, \"Atkinson Hyperlegible Next Variable\", \"Segoe UI\", system-ui, sans-serif); } .ds-field span { font-size: 13px; font-weight: 600; color: var(--ink-2, #BAC5B1); } .ds-input { min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line-strong, #617464); background: var(--field, #0D130F); color: var(--ink, #E9EEDD); font: inherit; font-size: 16px; transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-input:hover { border-color: var(--ink-3, #9AA694); } .ds-input:focus-visible { outline: 2px solid var(--loom, #F2C14E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Left rail: faint group label, 16px items, current page on the primary wash.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Sections\"><span class=\"ds-rail-group\">Doctor</span><a href=\"#\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><path d=\"M14 4h7\"/><path d=\"M14 9h7\"/><path d=\"M14 15h7\"/><path d=\"M14 20h7\"/></svg>Caseload</a><a href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/></svg>Integrity check</a></nav>",
+      "css": ".ds-rail { display: grid; gap: 4px; width: 208px; padding: 16px; background: var(--surface, #111813); font-family: var(--font-text, \"Atkinson Hyperlegible Next Variable\", \"Segoe UI\", system-ui, sans-serif); } .ds-rail-group { margin: 0 16px 4px; font-size: 13px; font-weight: 600; color: var(--ink-3, #9AA694); } .ds-rail a { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; color: var(--ink-2, #BAC5B1); text-decoration: none; font-weight: 500; line-height: 1.3; transition: background 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-rail a:hover { background: var(--hover-wash, rgb(233 238 221 / 0.06)); color: var(--ink, #E9EEDD); } .ds-rail a[aria-current=page] { background: var(--primary-soft, #222B12); color: var(--ink, #E9EEDD); font-weight: 600; } .ds-rail a[aria-current=page] svg { color: var(--primary, #B8CF5A); } .ds-rail a:focus-visible { outline: 2px solid var(--loom, #F2C14E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Speaker Tags",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "24px pills on a soft wash; one fixed hue per speaker.",
+      "html": "<span class=\"ds-tags\"><span class=\"ds-tag ds-green\">Clinician</span><span class=\"ds-tag ds-river\">Patient</span><span class=\"ds-tag ds-plum\">Family</span><span class=\"ds-tag ds-stone\">AI summary</span><span class=\"ds-tag ds-line\">denied</span></span>",
+      "css": ".ds-tags { display: inline-flex; gap: 8px; flex-wrap: wrap; font-family: var(--font-text, \"Atkinson Hyperlegible Next Variable\", \"Segoe UI\", system-ui, sans-serif); } .ds-tag { display: inline-flex; align-items: center; padding: 0 8px; border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 24px; border: 1px solid transparent; } .ds-green { background: var(--green-soft, #1E2712); color: var(--green-deep, #D3E388); } .ds-river { background: var(--river-soft, #10232C); color: var(--river, #74BCD9); } .ds-plum { background: var(--plum-soft, #211A2E); color: var(--plum, #BBA0E3); } .ds-stone { background: var(--stone-soft, #1E1E19); color: var(--stone, #B1AF9F); } .ds-line { border-color: var(--line-strong, #617464); color: var(--ink-2, #BAC5B1); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat container: surface fill, 1px line, 12px corners, no shadow at rest.",
+      "html": "<section class=\"ds-card\"><h3>Read functions</h3><p>6 of 6 calls succeeded</p><b class=\"ds-num\">141 ms</b></section>",
+      "css": ".ds-card { display: grid; gap: 8px; max-width: 320px; padding: 24px; border-radius: 12px; border: 1px solid var(--line, #263229); background: var(--surface, #111813); color: var(--ink, #E9EEDD); font-family: var(--font-text, \"Atkinson Hyperlegible Next Variable\", \"Segoe UI\", system-ui, sans-serif); } .ds-card h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--heading, #EEF3D8); } .ds-card p { margin: 0; font-size: 13px; color: var(--ink-3, #9AA694); } .ds-num { font-size: 33px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--heading, #EEF3D8); }"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "Always-dark frame with the extended wordmark and a gold thread along its lower edge.",
+      "html": "<header class=\"ds-topbar\"><b>RAHA</b><span class=\"ds-status\"><i></i>Live · 1,941 real patients</span></header>",
+      "css": ".ds-topbar { position: relative; display: flex; align-items: center; gap: 24px; min-height: 56px; padding: 8px 32px; background: var(--bar-bg, #060907); color: var(--bar-ink, #E9EEDD); font-family: var(--font-text, \"Atkinson Hyperlegible Next Variable\", \"Segoe UI\", system-ui, sans-serif); } .ds-topbar::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(to right, transparent, var(--loom, #F2C14E) 18%, var(--loom, #F2C14E) 82%, transparent); opacity: 0.7; } .ds-topbar b { font-family: Michroma, Eurostile, \"Segoe UI\", sans-serif; font-weight: 400; letter-spacing: 0.24em; } .ds-status { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--bar-ink-2, #9AA694); } .ds-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--green, #B8CF5A); }"
+    },
+    {
+      "name": "Account Choice",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Sign-in account card: picking one pre-fills the username; pressed state wears the primary ring.",
+      "html": "<button class=\"ds-account\" aria-pressed=\"true\"><span class=\"ds-account-ic\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/></svg></span><span><b>RAHA administrator</b><small>Every view, the system map and each calculation.</small></span></button>",
+      "css": ".ds-account { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; width: 400px; padding: 8px 16px; text-align: left; border-radius: 8px; border: 1px solid var(--line, #263229); background: var(--surface, #111813); color: var(--ink, #E9EEDD); font-family: var(--font-text, \"Atkinson Hyperlegible Next Variable\", \"Segoe UI\", system-ui, sans-serif); cursor: pointer; transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-account:hover { border-color: var(--line-strong, #617464); background: var(--surface-2, #18211B); } .ds-account[aria-pressed=true] { border-color: var(--primary, #B8CF5A); background: var(--primary-soft, #222B12); box-shadow: inset 0 0 0 1px var(--primary, #B8CF5A); } .ds-account-ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; background: var(--primary, #B8CF5A); color: var(--on-primary, #0A0E0B); } .ds-account b { display: block; font-size: 16px; font-weight: 600; } .ds-account small { display: block; font-size: 13px; line-height: 1.4; color: var(--ink-3, #9AA694); } .ds-account:focus-visible { outline: 2px solid var(--loom, #F2C14E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Loom Slider",
+      "kind": "custom",
+      "refersTo": "nav-item-active",
+      "description": "The record's as-of control: green track up to the chosen moment, gold knots where facts were written down.",
+      "html": "<div class=\"ds-loom\"><span class=\"ds-pin\" style=\"left: 62%\">As of 14 Nov, 09:40</span><span class=\"ds-knot\" style=\"left: 18%\"></span><span class=\"ds-knot\" style=\"left: 41%\"></span><span class=\"ds-knot\" style=\"left: 62%\"></span><span class=\"ds-knot\" style=\"left: 86%\"></span><div class=\"ds-track\"><div class=\"ds-fill\" style=\"width: 62%\"></div><span class=\"ds-thumb\" style=\"left: 62%\"></span></div></div>",
+      "css": ".ds-loom { position: relative; width: 360px; padding: 32px 0 8px; font-family: var(--font-text, \"Atkinson Hyperlegible Next Variable\", \"Segoe UI\", system-ui, sans-serif); } .ds-track { position: relative; height: 6px; border-radius: 3px; background: var(--line, #263229); } .ds-fill { height: 100%; border-radius: 3px; background: var(--green, #B8CF5A); } .ds-thumb { position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 50%; background: var(--surface, #111813); border: 3px solid var(--green-deep, #D3E388); transform: translate(-50%, -50%); } .ds-knot { position: absolute; top: 24px; width: 2px; height: 8px; background: var(--gold-bright, #F2C14E); } .ds-pin { position: absolute; top: 0; transform: translateX(-50%); font-size: 13px; font-weight: 600; color: var(--gold, #E8C35A); white-space: nowrap; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Time Loom",
+    "overview": "RAHA is a record that keeps two clocks for every fact, so the interface is built like the loom at the end of time: threads of evidence run up from the roots, pass through one bright knot of \"now\", and only what has been written down sits below the line. The dark theme, **Time Loom**, is near-black green with a golden-green thread for the brand and a single gold line for the present. The light theme, **Asgard**, is polished silver with steel ink and Thor crimson for the one action that matters on each screen. Both themes keep the same gold line, so \"as of\" always looks the same.\n\nThis is an Operate-mode product: clinicians and examiners read dense records for long stretches. Ambition shows as precision and restraint. Brand lives in a few exact details (the extended Michroma wordmark, the gold thread under the top bar, the Yggdrasil mark, the loom art on the sign-in screen) while every working surface stays flat, legible and quiet. Hyperlegible type, AA contrast in both themes and tabular numerals carry the clinical tone; the mythology is a frame, never decoration on top of patient data.",
+    "keyCharacteristics": [
+      "Two complete themes from one token set: Time Loom (dark, default) and Asgard (light), switched live and remembered per browser.",
+      "One gold \"now\" line shared by both themes: the as-of marker, the loom knots and the focus ring.",
+      "Extended display type for titles only; a hyperlegible sans for everything you read.",
+      "Flat tonal layers with 1px lines; one pop shadow for floating menus.",
+      "Every value on screen comes from the live database or a cited file; illustrative art is clearly art."
+    ],
+    "rules": [
+      {
+        "name": "The Two Clocks Rule",
+        "body": "Gold means time and attention: the as-of line, the knots, the focus ring and notices to look at twice. It is never a brand fill or a decorative accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Banner Rule",
+        "body": "Each screen has at most one primary-filled control. In Asgard that fill is crimson, so crimson must never mark an error; errors use Ember Red on its soft wash.",
+        "section": "colors"
+      },
+      {
+        "name": "The Speaker Hue Rule",
+        "body": "Who said a statement is always the same hue: clinician green, patient river, family plum, AI stone. A speaker tag never borrows another speaker's colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Wide Voice Rule",
+        "body": "Michroma is used at weight 400 for titles and the wordmark only. Body text, buttons, labels and numbers are never set in it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Counted Numbers Rule",
+        "body": "Every number that can be compared (counts, scores, AUROC, latency) uses the text face with tabular numerals, so columns line up and digits never jump.",
+        "section": "typography"
+      },
+      {
+        "name": "The Eight-Point Rule",
+        "body": "Every margin, padding and gap is one of 4, 8, 16, 24, 32, 48 or 64px; `npm run check:spacing` enforces it.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "Cards are flat with a 1px line. A shadow means \"this is floating above the record\", nothing else.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Thread Not Stripe Rule",
+        "body": "Accents run as thin threads (1px lines, 2px knots), never as thick coloured side stripes on cards or alerts.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do take every colour from the theme tokens so one rule works in Time Loom and Asgard.",
+      "Do keep text at 4.5:1 and control boundaries at 3:1 against their surface in both themes.",
+      "Do reserve space for loading, errors and late data (skeletons of the final height, a fixed error line) so the layout never jumps.",
+      "Do show crisis lines (Tele-MANAS 14416, 112) as plain, readable text wherever item 9 or the sign-in screen appears.",
+      "Do honour reduced motion: transitions drop to zero and the loom art stands still."
+    ],
+    "donts": [
+      "Don't put a kicker or eyebrow label above a heading; context goes in a quiet line under the title.",
+      "Don't hard-code hex colours in components. The print view (black on white) is the only exception.",
+      "Don't use gold as a fill or decoration; it belongs to time and focus.",
+      "Don't set body text, labels or numbers in Michroma.",
+      "Don't add thick coloured side stripes to cards, alerts or list items."
+    ]
+  }
+}

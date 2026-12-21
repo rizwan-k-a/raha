@@ -7,7 +7,10 @@ import { ChartTooltip } from "@/components/charts/tooltip";
 import { api } from "../data/api";
 import type { StaySummary } from "../data/types";
 import { extract } from "../lib/nlp";
+import { patientSharedDoc } from "../lib/docs";
+import { ExportMenu } from "../ui/ExportMenu";
 import { ASSERT_TONE, Card, fmt, human, LoadState, PageHead, useAsync, useToast } from "../ui/kit";
+import { HEADS } from "./heads";
 
 // PHQ-9 (Kroenke, Spitzer and Williams, 2001). Free to reproduce; no permission needed.
 const ITEMS = [
@@ -24,12 +27,13 @@ const ITEMS = [
 const OPTS = ["Not at all", "Several days", "More than half the days", "Nearly every day"];
 const band = (t: number) => (t < 5 ? "minimal" : t < 10 ? "mild" : t < 15 ? "moderate" : t < 20 ? "moderately severe" : "severe");
 
-function useMe() {
+function useMe(fixed?: string) {
   const { data, error, loading, reload } = useAsync(() => api.stays(), []);
-  const mine = useMemo(() => (data ?? []).filter((s) => s.authored), [data]);
-  const [enc, setEnc] = useState<string>(() => { try { return localStorage.getItem("raha.patient") ?? ""; } catch { return ""; } });
+  const all = useMemo(() => (data ?? []).filter((s) => s.authored), [data]);
+  const mine = useMemo(() => (fixed ? all.filter((s) => s.encounter_id === fixed) : all), [all, fixed]);
+  const [enc, setEnc] = useState<string>(() => { if (fixed) return fixed; try { return localStorage.getItem("raha.patient") ?? ""; } catch { return ""; } });
   useEffect(() => { if (mine.length && !mine.some((s) => s.encounter_id === enc)) setEnc(mine[0].encounter_id); }, [mine, enc]);
-  useEffect(() => { try { if (enc) localStorage.setItem("raha.patient", enc); } catch { /* private mode */ } }, [enc]);
+  useEffect(() => { try { if (enc && !fixed) localStorage.setItem("raha.patient", enc); } catch { /* private mode */ } }, [enc, fixed]);
   return { mine, enc, setEnc, error, loading, reload, me: mine.find((s) => s.encounter_id === enc) };
 }
 
@@ -41,16 +45,16 @@ function Picker({ mine, enc, setEnc }: { mine: StaySummary[]; enc: string; setEn
   </div>;
 }
 
-export function PatientPage({ view }: { view: "checkin" | "record" }) {
-  const u = useMe();
+/** `fixed` binds the page to one stay (the PATIENT ZERO account); without it, the admin can pick a demo patient. */
+export function PatientPage({ view, fixed }: { view: "checkin" | "record"; fixed?: string }) {
+  const u = useMe(fixed);
   return <>
-    <PageHead eyebrow="Patient" title={view === "checkin" ? "How have you been?" : "What I have shared"}
-      lede={view === "checkin"
-        ? "Answer for the last two weeks, then say how you are in your own words if you want to. Your care team sees exactly what you send, stamped with the time it arrived."
-        : "Everything you have told your care team, in your words, with when it was written down."} />
+    <PageHead title={view === "checkin" ? HEADS.checkin.title : HEADS.shared.title}
+      eyebrow={fixed ? (u.me ? `Signed in as ${u.me.name}` : "\u00a0") : undefined}
+      lede={view === "checkin" ? HEADS.checkin.lede : HEADS.shared.lede} />
     <LoadState error={u.error} loading={u.loading} what="your record" retry={u.reload} />
     {u.mine.length > 0 && <div className="stack">
-      <Picker mine={u.mine} enc={u.enc} setEnc={u.setEnc} />
+      {!fixed && <Picker mine={u.mine} enc={u.enc} setEnc={u.setEnc} />}
       {u.me && (view === "checkin" ? <CheckIn key={u.enc} me={u.me} /> : <Shared key={u.enc} me={u.me} />)}
     </div>}
     {!u.loading && !u.error && !u.mine.length && <div className="notice plain">The demo patients have not been loaded into the database yet.</div>}
@@ -141,6 +145,9 @@ function Shared({ me }: { me: StaySummary }) {
   return <>
     <LoadState error={error} loading={loading} what="your record" retry={reload} />
     {data && <div className="stack">
+      <div className="btn-row" style={{ justifyContent: "flex-end" }}>
+        <ExportMenu build={() => patientSharedDoc(data)} fileName="raha-my-shared-record" />
+      </div>
       {data.profile && <Card title={data.profile.display_name} sub={`${data.profile.city} · ${data.profile.languages} · ${data.profile.occupation}`}>
         <p className="small">{data.profile.summary}</p>
         <p className="small muted" style={{ marginTop: "var(--s1)" }}>A fictional person written for this demonstration. Not used to train or test any model.</p>

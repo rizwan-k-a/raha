@@ -8,6 +8,9 @@ import { ChartTooltip } from "@/components/charts/tooltip";
 import { api } from "../data/api";
 import type { Result } from "../data/types";
 import { Card, LoadState, PageHead, useAsync } from "../ui/kit";
+import { HEADS } from "./heads";
+import { resultsDoc } from "../lib/docs";
+import { ExportMenu } from "../ui/ExportMenu";
 
 const COND: Record<string, { label: string; text: string }> = {
   as_of: { label: "As of (RAHA)", text: "Only facts already written down at the prediction time" },
@@ -40,14 +43,14 @@ export function Results() {
   const g = gap("no_filter");
 
   return <>
-    <PageHead eyebrow="Review panel · read live from rpt.model_results" title="What leakage does to a model"
-      lede="Proof of concept on open hospital data, because no open dataset has psychiatric outcomes with both clocks. The same model, trained three ways. A model that peeks at facts written after the prediction time looks better in validation, then loses that edge on the day it is used. RAHA's as-of filter closes that gap.">
+    <PageHead {...HEADS.results}>
       <div className="filters" role="group" aria-label="Cohort">
         {(["eicu", "mimic"] as const).map((c) => <button key={c} className="chip" aria-pressed={cohort === c} onClick={() => setCohort(c)}>{c === "eicu" ? "eICU" : "MIMIC-IV"}</button>)}
       </div>
       <div className="filters" role="group" aria-label="Model">
         {Object.keys(MODELS).map((m) => <button key={m} className="chip" aria-pressed={model === m} onClick={() => setModel(m)}>{MODELS[m]}</button>)}
       </div>
+      {data && <ExportMenu build={() => resultsDoc(data)} fileName="raha-model-results" />}
     </PageHead>
     <LoadState error={error} loading={loading} what="the results" retry={reload} />
     {data && <div className="stack">
@@ -108,7 +111,7 @@ function Forest({ rows }: { rows: Result[] }) {
   return <div>
     {list.map((r) => <div className="ci-row" key={r.feature_condition + r.scored_on}>
       <div><b>{COND[r.feature_condition]?.label}</b><div className="muted">{r.scored_on === "validation" ? "Validation" : "Deployment"}</div></div>
-      <div className="ci-track" aria-label={`${r.value.toFixed(3)}, 95% CI ${r.ci95_low?.toFixed(3)} to ${r.ci95_high?.toFixed(3)}`}>
+      <div className="ci-track" role="img" aria-label={`${r.value.toFixed(3)}, 95% CI ${r.ci95_low?.toFixed(3)} to ${r.ci95_high?.toFixed(3)}`}>
         <div className="axis" />
         {r.ci95_low != null && r.ci95_high != null && <div className="ci-bar" style={{ left: x(r.ci95_low), width: `calc(${x(r.ci95_high)} - ${x(r.ci95_low)})`, top: 15, background: tone[r.scored_on] }} />}
         <div className="ci-dot" style={{ left: x(r.value), top: 15, background: tone[r.scored_on] }} />
