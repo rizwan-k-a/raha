@@ -49,6 +49,7 @@ function palette() {
   const cs = getComputedStyle(document.documentElement);
   const get = (n: string) => cs.getPropertyValue(n).trim();
   return {
+    light: document.documentElement.dataset.theme === "light",
     brand: get("--brand"),
     loom: get("--loom"),
     amber: get("--amber"),
@@ -73,6 +74,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
     if (!canvas || !ctx) return;
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let c = palette();
+    const shadowBlur = (blur: number) => c.light ? Math.min(1.5, blur * 0.2) : blur;
     let w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true, told = false;
     let T = still?.matches ? 99 : 0; // seconds of the story played; reduced motion starts at the end
     let y0 = 0;
@@ -164,17 +166,17 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
       const th = threads[i], tone = c.tones[th.tone];
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 1;
-      ctx.globalAlpha = alpha * 0.2;
+      ctx.globalAlpha = alpha * (c.light ? 0.11 : 0.2);
       ctx.strokeStyle = tone;
       ctx.lineWidth = th.width + 4;
       strokeThread(i, from, to);
-      ctx.globalAlpha = alpha * 0.92;
+      ctx.globalAlpha = alpha * (c.light ? 0.84 : 0.92);
       ctx.strokeStyle = tone;
       ctx.lineWidth = th.width;
       ctx.shadowOffsetY = 0;
       strokeThread(i, from, to);
       if (th.sheen) {
-        ctx.globalAlpha = alpha * 0.52;
+        ctx.globalAlpha = alpha * (c.light ? 0.6 : 0.52);
         ctx.strokeStyle = c.core;
         ctx.lineWidth = Math.max(0.55, th.width * 0.24);
         ctx.shadowBlur = 0;
@@ -265,25 +267,25 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
           }
         };
         ctx.strokeStyle = c.brand;
-        ctx.globalAlpha = 0.14 * rise;
+        ctx.globalAlpha = (c.light ? 0.08 : 0.14) * rise;
         ctx.lineWidth = 26 + 8 * g;
         ctx.shadowColor = c.amber;
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = shadowBlur(8);
         trace(-1);
         ctx.stroke();
         ctx.shadowBlur = 0;
         for (let i = 0; i < TONES.length; i++) {
           ctx.strokeStyle = c.tones[i];
-          ctx.globalAlpha = 0.16 * rise;
+          ctx.globalAlpha = (c.light ? 0.1 : 0.16) * rise;
           ctx.lineWidth = 5;
           trace(i);
           ctx.stroke();
-          ctx.globalAlpha = 0.94 * rise;
+          ctx.globalAlpha = (c.light ? 0.84 : 0.94) * rise;
           ctx.lineWidth = 2.2;
           trace(i);
           ctx.stroke();
           ctx.strokeStyle = c.core;
-          ctx.globalAlpha = 0.4 * rise;
+          ctx.globalAlpha = (c.light ? 0.6 : 0.4) * rise;
           ctx.lineWidth = 0.7;
           ctx.shadowBlur = 0;
           trace(i);
@@ -303,7 +305,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         const tone = c.tones[threads[strand].tone];
         ctx.strokeStyle = tone;
         ctx.shadowColor = tone;
-        ctx.shadowBlur = 7;
+        ctx.shadowBlur = shadowBlur(7);
         ctx.lineWidth = 2.4;
         ctx.globalAlpha = ease[strand] * fade * 0.82;
         ctx.beginPath();
@@ -326,7 +328,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
           const tone = i === 0 ? c.core : c.amber;
           ctx.strokeStyle = tone;
           ctx.shadowColor = tone;
-          ctx.shadowBlur = i === 0 ? 10 : 7;
+          ctx.shadowBlur = shadowBlur(i === 0 ? 10 : 7);
           ctx.lineWidth = i === 0 ? 2.7 : 2;
           ctx.globalAlpha = rise * fade * (0.78 + 0.12 * Math.sin(T * 1.4 + i));
           ctx.beginPath();
@@ -377,7 +379,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
 
         ctx.save();
         ctx.shadowColor = tone;
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = shadowBlur(8);
         ctx.fillStyle = c.surface;
         ctx.strokeStyle = tone;
         ctx.lineWidth = 1.2;
@@ -401,7 +403,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
       ctx.globalAlpha = 1;
       const glow = 0.72 + 0.18 * Math.sin(T * 0.8);
       ctx.shadowColor = c.amber;
-      ctx.shadowBlur = 11;
+      ctx.shadowBlur = shadowBlur(11);
       for (const [ring, color, lineWidth] of [
         [radius, c.bronze, 1.5],
         [radius * 0.76, c.amber, 1],
@@ -436,7 +438,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         const y = knot[1] + Math.sin(angle) * radius * 0.9;
         ctx.fillStyle = c.tones[pins[i]];
         ctx.shadowColor = ctx.fillStyle;
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = shadowBlur(10);
         ctx.globalAlpha = 0.8 + 0.2 * glow;
         ctx.beginPath();
         ctx.arc(x, y, i % 2 ? 2.2 : 2.8, 0, Math.PI * 2);
@@ -458,7 +460,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         ctx.strokeStyle = color;
         ctx.lineWidth = width;
         ctx.shadowColor = color;
-        ctx.shadowBlur = 4;
+        ctx.shadowBlur = shadowBlur(4);
         ctx.beginPath();
         ctx.moveTo(knot[0], knot[1]);
         ctx.lineTo(knot[0] + Math.cos(angle) * length, knot[1] + Math.sin(angle) * length);
@@ -467,7 +469,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
       hand(-Math.PI / 2, radius * 0.24, c.amber, 1.8);
       hand(-Math.PI / 2 + 1.2, radius * 0.17, c.tones[5], 1.2);
       ctx.shadowColor = c.core;
-      ctx.shadowBlur = 9;
+      ctx.shadowBlur = shadowBlur(9);
       ctx.fillStyle = c.core;
       ctx.beginPath();
       ctx.arc(knot[0], knot[1], 2.2, 0, Math.PI * 2);
