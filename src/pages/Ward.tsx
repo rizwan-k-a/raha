@@ -39,7 +39,8 @@ export function Ward({ role }: { role: Role }) {
         build={() => wardDoc(rows, { title: incoming ? "Handovers waiting" : "Caseload", view: FILTERS.find((f) => f.id === filter)?.label })} />}
     </PageHead>
     <LoadState error={error} loading={loading} what="the caseload" retry={reload} />
-    {data && <div className="card scroll-x">
+    {data && <div className="card scroll-x" role="region" aria-label={incoming ? "Handovers waiting table" : "Caseload table"} tabIndex={0}>
+      <p className="scroll-hint small muted">Scroll horizontally to see all caseload details.</p>
       <table className="ward-table">
         <thead><tr><th>Patient</th><th>Stay</th><th>Source and split</th><th style={{ minWidth: 144 }}>Recording across the stay</th><th>Flags</th><th>Handover</th></tr></thead>
         <tbody>
@@ -54,7 +55,13 @@ export function Ward({ role }: { role: Role }) {
 function Row({ s, role }: { s: StaySummary; role: Role }) {
   const href = `#/${role}/stay/${encodeURIComponent(s.encounter_id)}`;
   const bars = (s.recorded_by_hour ?? []).map((v, i) => ({ i, v }));
-  return <tr onClick={() => { window.location.hash = href; }}>
+  return <tr tabIndex={0} aria-label={`Open ${s.name ?? s.patient_id} record`} aria-keyshortcuts="Enter Space"
+    onClick={() => { window.location.hash = href; }}
+    onKeyDown={(e) => {
+      if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      window.location.hash = href;
+    }}>
     <td>
       <a href={href} className="pid" style={{ color: "var(--ink)", textDecoration: "none" }}>{s.name ?? s.patient_id}</a>
       <div className="muted">{s.authored ? `${s.age} · ${s.sex} · ${s.city}` : `${s.patient_id} · ${s.sex}, ${s.age ?? "age unknown"}`}</div>

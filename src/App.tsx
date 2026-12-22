@@ -31,7 +31,7 @@ export type Role = "patient" | "doctor" | "incoming" | "panel";
 
 
 type NavItem = { href: string; label: string; icon: ComponentType<{ size?: number }> };
-type NavGroup = { title: string; items: NavItem[] };
+type NavGroup = { title: string; items: NavItem[]; collapsible?: boolean };
 
 const CLINICAL: NavItem[] = [
   { href: "#/doctor", label: "Caseload", icon: LayoutList },
@@ -45,17 +45,21 @@ const PATIENT: NavItem[] = [
 
 const NAV: Record<AccountRole, NavGroup[]> = {
   raha: [
-    { title: "Administrator", items: [
-      { href: "#/panel/system", label: "System", icon: ServerCog },
-      { href: "#/panel/calc", label: "Calculations", icon: Calculator },
-      { href: "#/panel", label: "Results", icon: Activity },
-      { href: "#/panel/integrity", label: "Integrity", icon: ShieldCheck },
-      { href: "#/panel/how", label: "How it works", icon: Network },
-      { href: "#/flow", label: "Diagrams", icon: Workflow },
+    { title: "Overview", collapsible: true, items: [
       { href: "#/overview", label: "Overview", icon: Compass },
     ] },
-    { title: "Doctor views", items: CLINICAL },
-    { title: "Patient views", items: PATIENT },
+    { title: "Research & evidence", collapsible: true, items: [
+      { href: "#/panel", label: "Results", icon: Activity },
+      { href: "#/panel/calc", label: "Calculations", icon: Calculator },
+      { href: "#/panel/integrity", label: "Integrity", icon: ShieldCheck },
+      { href: "#/panel/how", label: "How it works", icon: Network },
+    ] },
+    { title: "System & diagrams", collapsible: true, items: [
+      { href: "#/panel/system", label: "System", icon: ServerCog },
+      { href: "#/flow", label: "Diagrams", icon: Workflow },
+    ] },
+    { title: "Doctor demo", collapsible: true, items: CLINICAL },
+    { title: "Patient demo", collapsible: true, items: PATIENT },
   ],
   doctor: [{ title: "Doctor", items: [...CLINICAL, { href: "#/panel/integrity", label: "Integrity check", icon: ShieldCheck }] }],
   patient: [{ title: "Patient", items: PATIENT }],
@@ -207,9 +211,16 @@ export default function App() {
             <Menu size={18} /><span>{here?.label ?? "Sections"}</span><ChevronDown size={16} className="chev" />
           </button>
           <div id="rail-groups" className="rail-groups">
-          {groups.map((g) => <div key={g.title}><h4>{g.title}</h4>
-            <nav aria-label={g.title}>{g.items.map((n) => <a key={n.href} href={n.href} aria-label={n.label} title={railCollapsed ? n.label : undefined} aria-current={isCurrent(n.href) ? "page" : undefined}><n.icon size={16} /><span className="rail-link-label">{n.label}</span></a>)}</nav>
-          </div>)}
+          {groups.map((g) => {
+            const active = g.items.some((n) => isCurrent(n.href));
+            const links = <nav aria-label={g.title}>{g.items.map((n) => <a key={n.href} href={n.href} aria-label={n.label} title={railCollapsed ? n.label : undefined} aria-current={isCurrent(n.href) ? "page" : undefined}><n.icon size={16} /><span className="rail-link-label">{n.label}</span></a>)}</nav>;
+            return g.collapsible
+              ? <details key={`${g.title}-${hash}-${railCollapsed}`} className="rail-group" open={railCollapsed || active}>
+                <summary><span>{g.title}</span><ChevronDown size={14} aria-hidden="true" /></summary>
+                {links}
+              </details>
+              : <div key={g.title} className="rail-group"><h4>{g.title}</h4>{links}</div>;
+          })}
           {showNames && <div className="who">
             <div className="field"><label htmlFor="n1">Psychiatrist on shift</label><input id="n1" type="text" value={names.onShift} onChange={(e) => names.setOnShift(e.target.value)} /></div>
             <div className="field" style={{ marginTop: "var(--s1)" }}><label htmlFor="n2">Incoming psychiatrist</label><input id="n2" type="text" value={names.incoming} onChange={(e) => names.setIncoming(e.target.value)} /></div>

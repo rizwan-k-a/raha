@@ -85,7 +85,7 @@ function CheckIn({ me }: { me: StaySummary }) {
   }
 
   if (sent) return <Card>
-    <div className="notice green"><CheckCircle2 size={16} /><div><b>Sent at {fmt(sent.at, "Asia/Kolkata")} IST.</b> PHQ-9 total {sent.total} ({sent.band}){sent.statements ? `, and ${sent.statements} statement${sent.statements === 1 ? "" : "s"} in your words` : ""}. It is now part of the record and cannot be changed, only added to.</div></div>
+    <div className="notice green"><CheckCircle2 size={16} /><div><b>Recorded at {fmt(sent.at, "Asia/Kolkata")} IST.</b> PHQ-9 total {sent.total} ({sent.band}){sent.statements ? `, and ${sent.statements} statement${sent.statements === 1 ? "" : "s"} in your words` : ""}. It is now part of the record and cannot be changed, only added to.</div></div>
     {sent.item9 && <Crisis />}
     <div className="btn-row" style={{ marginTop: "var(--s2)" }}>
       <a className="btn primary" href="#/patient/record">See what I have shared</a>
@@ -111,8 +111,9 @@ function CheckIn({ me }: { me: StaySummary }) {
             placeholder="How have the last few days been? Sleep, mood, anything you are worried about." />
           <span className="small muted">{text.length} of 1,500 characters</span>
         </div>
+        <div id="demo-submit-notice" className="notice plain" role="note"><LockKeyhole size={16} /><div><b>Demo only—not private clinical care.</b> This check-in is saved to the live RAHA database as {me.name}, a fictional patient, and may be read by the demo care team. Do not enter real personal or health details.</div></div>
         <div className="btn-row">
-          <button className="btn primary" type="submit" disabled={!done || busy}><Send size={16} />{busy ? "Sending…" : "Send to my care team"}</button>
+          <button className="btn primary" type="submit" disabled={!done || busy} aria-describedby="demo-submit-notice"><Send size={16} />{busy ? "Sending…" : "Send to my care team"}</button>
           {!done && <span className="small muted" style={{ alignSelf: "center" }}>{ans.filter((a) => a === null).length} question{ans.filter((a) => a === null).length === 1 ? "" : "s"} left</span>}
         </div>
       </form>
@@ -127,7 +128,6 @@ function CheckIn({ me }: { me: StaySummary }) {
           <span className={`tag ${ASSERT_TONE[s.assertion]}`}>{s.assertion === "negated" ? "you said no" : s.assertion}</span>
         </div>)}</div> : <p className="small muted">Nothing yet. Words like sleep, worry, drinking or voices are picked up as you type, including when you say you do not have them.</p>}
       </Card>
-      <div className="notice plain"><LockKeyhole size={16} /><div>Demo: this sends to the live database as {me.name}, a fictional patient. Please do not type real personal details.</div></div>
     </div>
   </div>;
 }
@@ -152,7 +152,7 @@ function Shared({ me }: { me: StaySummary }) {
         <p className="small">{data.profile.summary}</p>
         <p className="small muted" style={{ marginTop: "var(--s1)" }}>A fictional person written for this demonstration. Not used to train or test any model.</p>
       </Card>}
-      <Card title="PHQ-9 over time" sub="0 to 4 minimal, 5 to 9 mild, 10 to 14 moderate, 15 to 19 moderately severe, 20 and above severe.">
+      <Card title="PHQ-9 over time" sub="0 to 4 minimal, 5 to 9 mild, 10 to 14 moderate, 15 to 19 moderately severe, 20 and above severe. The chart follows recorded time; each score shows both clocks below.">
         {phq.length >= 2 ? <LineChart data={phq.map((a) => ({ date: new Date(a.recorded_at), score: a.total_score }))} aspectRatio="3.618 / 1" margin={{ top: 21, right: 21, bottom: 34, left: 21 }}>
           <Grid horizontal />
           <Line dataKey="score" stroke="var(--river)" strokeWidth={2.5} showMarkers />
@@ -161,14 +161,14 @@ function Shared({ me }: { me: StaySummary }) {
         </LineChart> : <p className="small muted">{phq.length === 1 ? `One score so far: ${phq[0].total_score}. A line appears after your next check-in.` : "No scores yet."}</p>}
         <div className="rows" style={{ marginTop: "var(--s2)" }}>
           {[...phq].reverse().map((a) => <div key={a.assessment_id} className="kv" style={{ borderTop: 0 }}>
-            <span>{fmt(a.recorded_at, "Asia/Kolkata")} IST {a.item9_positive && <span className="tag red"><ShieldAlert size={12} />item 9</span>}</span>
+            <span>Event time: {fmt(a.administered_at, "Asia/Kolkata")} IST · Recorded time: {fmt(a.recorded_at, "Asia/Kolkata")} IST {a.item9_positive && <span className="tag red"><ShieldAlert size={12} />item 9</span>}</span>
             <b>{a.total_score} · {a.severity_band}</b>
           </div>)}
         </div>
       </Card>
       <Card title="In my own words" sub="Exactly as you wrote them. Nothing here can be edited, by you or anyone else; corrections are added as new entries.">
         {mine.length ? <div className="rows">{mine.map((d) => <div key={d.document_id}>
-          <div className="small muted">{fmt(d.recorded_at, "Asia/Kolkata")} IST · {d.title}</div>
+          <div className="small muted">Event time: {fmt(d.event_time, "Asia/Kolkata")} IST · Recorded time: {fmt(d.recorded_at, "Asia/Kolkata")} IST · {d.title}</div>
           <p style={{ marginTop: "var(--s-1)", whiteSpace: "pre-wrap" }}>{d.text}</p>
         </div>)}</div> : <p className="small muted">Nothing written yet. <a href="#/patient">Check in</a> to add something.</p>}
       </Card>

@@ -128,7 +128,10 @@ function LiveDemo() {
         {shown.slice().reverse().map((e) => <div key={e.evidence_id} className="stmt">
           <WhoTag who={e.attributed_to} />
           <div><span className="concept">{human(e.concept_code)}</span> <span className={`tag ${e.assertion_status === "negated" ? "line" : "gold"}`}>{e.assertion_status === "negated" ? "denied" : e.assertion_status}</span><p>“{e.text}”</p></div>
-          <time>{fmt(e.recorded_at, tz)}</time>
+          <div className="stmt-times small muted">
+            <span>Event time: <time>{fmt(e.event_time, tz)}</time></span>
+            <span>Recorded time: <time>{fmt(e.recorded_at, tz)}</time></span>
+          </div>
         </div>)}
         {links.map((l) => <div key={l.source_id + l.target_id} className="notice gold"><Link2 size={16} /><div><b>{human(l.relationship_type)}:</b> {l.note ?? l.rule}</div></div>)}
       </div>

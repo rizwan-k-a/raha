@@ -271,10 +271,14 @@ Gently rounded controls (8px) and containers (12px); fully round pills for tags,
 ### Navigation
 - **Top bar:** always dark (Night Bar) with the mark and the Michroma wordmark, the live database status, the theme switch and the signed-in chip with Sign out. A gold thread runs along its lower edge.
 - **Rail:** 240px on the surface colour. Group names in 13px faint labels; items are 16px, weight 500, with a 16px icon. Hover adds a faint wash; the current page sits on the primary soft fill with the icon in the primary colour.
-- **Mobile:** the rail becomes a horizontally scrolling strip; labels never wrap.
+- **RAHA review:** overview, research/evidence, system/diagrams and demo views use keyboard-operable disclosure groups; the active group opens with the current route.
+- **Collapsed desktop rail:** all disclosure groups remain open so every destination stays available as an icon.
+- **Mobile:** the rail becomes a disclosure menu under the top bar; labels remain visible and touch targets are at least 44px.
 
 ### Loom slider (signature)
 The time control on a record: a 6px track filled with the thread green up to the chosen moment, gold knots for every moment something was written down, and a gold pin with the time above the thumb. It is the record's "as of" control and the only slider in the product.
+
+The doctor record keeps that control, its event/recorded-time summary and section jumps sticky beneath the top bar. Jump controls scroll to and focus their destination; reduced-motion preferences disable smooth scrolling. When both timestamps exist, the interface labels them **Event time** and **Recorded time**.
 
 ### Sign-in loom (signature)
 An original canvas of warm gold, amber and bronze threads, with occasional teal and green. They begin to gather almost at once, turning the brass timing dial once as they meet and build one gently flowing braid. Medical note cards stay pinned to their source threads as the cables sway and light travels toward the knot and along the joined record. Asgard uses a more saturated brass, amber, teal and olive palette, a brighter core and stronger cable passes for vivid definition on silver; Time Loom keeps its existing soft luminous palette. It pauses off screen or in a hidden tab, draws one still woven frame under reduced motion and stays hidden from assistive technology.
