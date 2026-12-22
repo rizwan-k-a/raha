@@ -11,7 +11,7 @@ const THREADS = 26;
 const K = 48; // samples per thread; the knot of the loom is sample K / 2
 const HALF = K / 2;
 const FLOW_ENVELOPE = Array.from({ length: K + 1 }, (_, k) => Math.sin(Math.PI * Math.min(k, K - k) / HALF));
-const CHAOS = 0.65; // seconds before the loom starts to pull
+const CHAOS = 0.35; // seconds before the loom starts to pull
 const WEAVE = 2.2; // seconds from the first thread pulled in to the last
 const STAGGER = 0.7; // spread of start times across threads
 const GROW = 1.7; // seconds for the single thread to rise from the knot to the top
@@ -394,6 +394,10 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
       }
 
       // 6. Concentric brass rings, timing hands, fine marks, and live connection pins.
+      ctx.save();
+      ctx.translate(knot[0], knot[1]);
+      ctx.rotate(g * Math.PI * 2);
+      ctx.translate(-knot[0], -knot[1]);
       ctx.globalAlpha = 1;
       const glow = 0.72 + 0.18 * Math.sin(T * 0.8);
       ctx.shadowColor = c.amber;
@@ -460,8 +464,8 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         ctx.lineTo(knot[0] + Math.cos(angle) * length, knot[1] + Math.sin(angle) * length);
         ctx.stroke();
       };
-      hand(T * 0.65, radius * 0.24, c.amber, 1.8);
-      hand(-T * 0.48 + 1.2, radius * 0.17, c.tones[5], 1.2);
+      hand(-Math.PI / 2, radius * 0.24, c.amber, 1.8);
+      hand(-Math.PI / 2 + 1.2, radius * 0.17, c.tones[5], 1.2);
       ctx.shadowColor = c.core;
       ctx.shadowBlur = 9;
       ctx.fillStyle = c.core;
@@ -469,6 +473,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
       ctx.arc(knot[0], knot[1], 2.2, 0, Math.PI * 2);
       ctx.fill();
 
+      ctx.restore();
       ctx.shadowBlur = 0;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
