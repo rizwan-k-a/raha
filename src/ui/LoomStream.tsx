@@ -10,11 +10,13 @@ import { useEffect, useRef } from "react";
 const THREADS = 26;
 const K = 48; // samples per thread; the knot of the loom is sample K / 2
 const HALF = K / 2;
-const CHAOS = 2.4; // seconds of disorder before the loom starts to pull
-const WEAVE = 2.8; // seconds from the first thread pulled in to the last
-const STAGGER = 1.1; // spread of start times across threads
-const GROW = 2.2; // seconds for the single thread to rise from the knot to the top
+const FLOW_ENVELOPE = Array.from({ length: K + 1 }, (_, k) => Math.sin(Math.PI * Math.min(k, K - k) / HALF));
+const CHAOS = 0.65; // seconds before the loom starts to pull
+const WEAVE = 2.2; // seconds from the first thread pulled in to the last
+const STAGGER = 0.7; // spread of start times across threads
+const GROW = 1.7; // seconds for the single thread to rise from the knot to the top
 const TONES = ["gold-bright", "bronze", "gold", "amber", "bronze", "river", "gold", "green"];
+const SOURCE_PULSES = [3, 8, 13, 18, 23];
 const FRAGMENTS = [
   { speaker: "PATIENT", text: "Reports poor sleep.", tone: 0, anchor: 0.38 },
   { speaker: "FAMILY", text: "Appetite has declined.", tone: 5, anchor: 0.29 },
@@ -134,13 +136,17 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         const e = smooth(clamp01((T - CHAOS - th.start) / (WEAVE - STAGGER)));
         ease[i] = e;
         sum += e;
-        const jit = (1 - e) * w * 0.004;
+        const jit = (1 - e) * w * 0.008;
+        const swayX = e > 0 ? Math.sin(T * 1.15 + th.wob) : 0;
+        const swayY = e > 0 ? Math.cos(T * 0.9 + th.wob) : 0;
         for (let k = 0; k <= K; k++) {
           const a = th.chaos[k], b = th.order[k], at = i * N1 + k;
-          const ax = jit ? a[0] + Math.sin(T * 2.4 + k * 0.22 + th.wob) * jit : a[0];
-          const ay = jit ? a[1] + Math.cos(T * 1.8 + k * 0.2 + th.wob) * jit * 0.6 : a[1];
-          px[at] = ax + (b[0] - ax) * e;
-          py[at] = ay + (b[1] - ay) * e;
+          const drift = T * 0.95 + k * 0.12 + th.wob;
+          const ax = jit ? a[0] + Math.sin(drift) * jit : a[0];
+          const ay = jit ? a[1] + Math.cos(drift * 0.72) * jit * 0.6 : a[1];
+          const flow = e * FLOW_ENVELOPE[k];
+          px[at] = ax + (b[0] - ax) * e + swayX * w * 0.003 * flow;
+          py[at] = ay + (b[1] - ay) * e + swayY * h * 0.0012 * flow;
         }
       }
       return sum / THREADS;
@@ -156,17 +162,15 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
 
     const strokeCable = (i: number, from: number, to: number, alpha: number) => {
       const th = threads[i], tone = c.tones[th.tone];
-      ctx.globalAlpha = alpha * 0.5;
-      ctx.strokeStyle = c.surface;
-      ctx.lineWidth = th.width + 2;
-      ctx.shadowColor = tone;
-      ctx.shadowBlur = 7;
-      ctx.shadowOffsetY = 1.2;
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 1;
+      ctx.globalAlpha = alpha * 0.2;
+      ctx.strokeStyle = tone;
+      ctx.lineWidth = th.width + 4;
       strokeThread(i, from, to);
       ctx.globalAlpha = alpha * 0.92;
       ctx.strokeStyle = tone;
       ctx.lineWidth = th.width;
-      ctx.shadowBlur = th.sheen ? 4 : 2;
       ctx.shadowOffsetY = 0;
       strokeThread(i, from, to);
       if (th.sheen) {
@@ -187,9 +191,9 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
 
     const braidPoint = (strand: number, t: number): Pt => {
       const phase = strand < 0 ? 0 : (strand / TONES.length) * Math.PI * 2;
-      const spread = (7 + 4 * Math.sin(t * Math.PI * 4)) * Math.min(1, t * 5);
+      const spread = (7 + 4 * Math.sin(t * Math.PI * 4 + T * 0.35)) * Math.min(1, t * 5);
       return [
-        knot[0] + Math.sin(t * Math.PI * 6 + phase) * spread,
+        knot[0] + Math.sin(t * Math.PI * 6 + phase + T * 0.95) * spread,
         knot[1] + (crown[1] - knot[1]) * t,
       ];
     };
@@ -211,7 +215,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
       ctx.strokeStyle = line;
       ctx.lineWidth = 2;
       ctx.setLineDash(mess > 0.5 ? [5, 9] : []);
-      ctx.globalAlpha = mess > 0.5 ? 0.18 + 0.22 * Math.abs(Math.sin(T * 13)) : 0.35 + 0.55 * g;
+      ctx.globalAlpha = mess > 0.5 ? 0.2 + 0.1 * (0.5 + 0.5 * Math.sin(T * 1.1)) : 0.35 + 0.55 * g;
       ctx.beginPath();
       ctx.moveTo(0, y0);
       ctx.lineTo(w, y0);
@@ -223,7 +227,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         for (let i = 0; i < THREADS; i++) {
           const th = threads[i], e = ease[i];
           if (e >= 0.999) continue;
-          const flick = 0.55 + 0.45 * Math.sin(T * (8 + (i % 5)) + th.wob);
+          const flick = 0.9 + 0.1 * Math.sin(T * (0.7 + (i % 3) * 0.08) + th.wob);
           ctx.setLineDash(e < 0.5 ? th.dash : []);
           strokeCable(i, 0, K, (1 - e) * 0.9 * flick);
           const len = th.fork < 0 ? 0 : Math.round(th.forkLen * (1 - e));
@@ -264,32 +268,80 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         ctx.globalAlpha = 0.14 * rise;
         ctx.lineWidth = 26 + 8 * g;
         ctx.shadowColor = c.amber;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 8;
         trace(-1);
         ctx.stroke();
         ctx.shadowBlur = 0;
         for (let i = 0; i < TONES.length; i++) {
           ctx.strokeStyle = c.tones[i];
-          ctx.globalAlpha = 0.18 * rise;
-          ctx.lineWidth = 6;
-          ctx.shadowColor = c.tones[i];
-          ctx.shadowBlur = 8;
+          ctx.globalAlpha = 0.16 * rise;
+          ctx.lineWidth = 5;
           trace(i);
           ctx.stroke();
           ctx.globalAlpha = 0.94 * rise;
-          ctx.lineWidth = 2.8;
-          ctx.shadowBlur = 2;
+          ctx.lineWidth = 2.2;
           trace(i);
           ctx.stroke();
           ctx.strokeStyle = c.core;
-          ctx.globalAlpha = 0.48 * rise;
-          ctx.lineWidth = 0.8;
+          ctx.globalAlpha = 0.4 * rise;
+          ctx.lineWidth = 0.7;
           ctx.shadowBlur = 0;
           trace(i);
           ctx.stroke();
         }
         ctx.shadowBlur = 0;
       }
+
+      // Traveling glints make the source strands feed the knot and the joined record.
+      for (let i = 0; i < SOURCE_PULSES.length; i++) {
+        const strand = SOURCE_PULSES[i];
+        if (ease[strand] < 0.6) continue;
+        const progress = (T * 0.28 + i / SOURCE_PULSES.length) % 1;
+        const fade = Math.min(1, progress * 8, (1 - progress) * 8);
+        const [x, y] = pointAt(strand, progress * 0.5);
+        const [tailX, tailY] = pointAt(strand, Math.max(0, progress * 0.5 - 0.035));
+        const tone = c.tones[threads[strand].tone];
+        ctx.strokeStyle = tone;
+        ctx.shadowColor = tone;
+        ctx.shadowBlur = 7;
+        ctx.lineWidth = 2.4;
+        ctx.globalAlpha = ease[strand] * fade * 0.82;
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.fillStyle = c.core;
+        ctx.globalAlpha = ease[strand] * fade * 0.92;
+        ctx.beginPath();
+        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (rise > 0.8) {
+        for (let i = 0; i < 2; i++) {
+          const progress = (T * 0.22 + i * 0.5) % 1;
+          const fade = Math.min(1, progress * 8, (1 - progress) * 8);
+          const [x, y] = braidPoint(-1, progress);
+          const [tailX, tailY] = braidPoint(-1, Math.max(0, progress - 0.055));
+          const tone = i === 0 ? c.core : c.amber;
+          ctx.strokeStyle = tone;
+          ctx.shadowColor = tone;
+          ctx.shadowBlur = i === 0 ? 10 : 7;
+          ctx.lineWidth = i === 0 ? 2.7 : 2;
+          ctx.globalAlpha = rise * fade * (0.78 + 0.12 * Math.sin(T * 1.4 + i));
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.fillStyle = tone;
+          ctx.globalAlpha = rise * fade * (0.78 + 0.12 * Math.sin(T * 1.4 + i));
+          ctx.beginPath();
+          ctx.arc(x, y, i === 0 ? 2.8 : 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
 
       // 5. Medical notes pin to individual source strands.
       const radius = Math.max(32, Math.min(46, w * 0.055));
@@ -408,8 +460,8 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         ctx.lineTo(knot[0] + Math.cos(angle) * length, knot[1] + Math.sin(angle) * length);
         ctx.stroke();
       };
-      hand(T * 0.12, radius * 0.24, c.amber, 1.8);
-      hand(-T * 0.09 + 1.2, radius * 0.17, c.tones[5], 1.2);
+      hand(T * 0.65, radius * 0.24, c.amber, 1.8);
+      hand(-T * 0.48 + 1.2, radius * 0.17, c.tones[5], 1.2);
       ctx.shadowColor = c.core;
       ctx.shadowBlur = 9;
       ctx.fillStyle = c.core;

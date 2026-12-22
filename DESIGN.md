@@ -277,7 +277,7 @@ Gently rounded controls (8px) and containers (12px); fully round pills for tags,
 The time control on a record: a 6px track filled with the thread green up to the chosen moment, gold knots for every moment something was written down, and a gold pin with the time above the thumb. It is the record's "as of" control and the only slider in the product.
 
 ### Sign-in loom (signature)
-An original canvas of eighteen threads rising from the roots, gathering at a gold knot and spreading to the crown, with characters flowing along them: bright below the gold line, faint above it. It pauses when off screen or in a hidden tab, draws one still frame under reduced motion and is hidden from assistive technology.
+An original canvas of warm gold, amber and bronze threads, with occasional teal and green. They rise from the roots, gather at a brass timing knot and continue as one gently flowing braid. Medical note cards stay pinned to their source threads as the cables sway and light travels toward the knot and along the joined record. It pauses off screen or in a hidden tab, draws one still woven frame under reduced motion and stays hidden from assistive technology.
 
 ## Do's and Don'ts
 
