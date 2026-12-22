@@ -3,8 +3,8 @@ import { useEffect, useRef } from "react";
 /**
  * The first-screen loom. It opens on the problem: one patient's record as many timelines that
  * disagree, branch and break. Then the gold loom pulls every thread through its knot, and they
- * leave it as one thread: one record, every fact with its two clocks. Illustrative note fragments
- * flow along the colored threads. Decorative only; with reduced motion it draws the woven state once.
+ * leave it as one record: every fact keeps its two clocks. Illustrative medical notes stay pinned
+ * to their source strands. Decorative only; with reduced motion it draws the woven state once.
  */
 
 const THREADS = 26;
@@ -14,17 +14,18 @@ const CHAOS = 2.4; // seconds of disorder before the loom starts to pull
 const WEAVE = 2.8; // seconds from the first thread pulled in to the last
 const STAGGER = 1.1; // spread of start times across threads
 const GROW = 2.2; // seconds for the single thread to rise from the knot to the top
-const TONES = ["red", "gold-bright", "river", "plum", "green", "stone"];
+const TONES = ["gold-bright", "bronze", "gold", "amber", "bronze", "river", "gold", "green"];
 const FRAGMENTS = [
-  { text: "Patient reports poor sleep.", tone: 2 },
-  { text: "Clinician notes follow-up.", tone: 4 },
-  { text: "Family notes low appetite.", tone: 3 },
-  { text: "Medication added at 14:32.", tone: 5 },
+  { speaker: "PATIENT", text: "Reports poor sleep.", tone: 0, anchor: 0.38 },
+  { speaker: "FAMILY", text: "Appetite has declined.", tone: 5, anchor: 0.29 },
+  { speaker: "CLINICIAN", text: "Follow-up scheduled today.", tone: 1, anchor: 0.38 },
+  { speaker: "CLINICIAN", text: "Medication updated at 14:32.", tone: 3, anchor: 0.29 },
 ];
+const NOTE_THREADS = [3, 22, 7, 18];
 
 type Pt = [number, number];
-interface Thread { chaos: Pt[]; order: Pt[]; wob: number; fork: number; forkLen: number; forkDir: number; tone: number; start: number; dash: number[] }
-interface RecordFragment { text: string; tone: number; thread: number }
+interface Thread { chaos: Pt[]; order: Pt[]; wob: number; fork: number; forkLen: number; forkDir: number; tone: number; start: number; dash: number[]; width: number; sheen: boolean }
+interface RecordFragment { speaker: string; text: string; tone: number; anchor: number; thread: number }
 
 function cubic(a: Pt, b: Pt, c: Pt, d: Pt, t: number): Pt {
   const u = 1 - t;
@@ -48,7 +49,12 @@ function palette() {
   return {
     brand: get("--brand"),
     loom: get("--loom"),
+    amber: get("--amber"),
+    bronze: get("--bronze"),
+    core: get("--thread-core"),
     ground: get("--parchment"),
+    surface: get("--surface"),
+    ink: get("--ink"),
     tones: TONES.map((t) => get(`--${t}`)),
     font: get("--font-text"),
   };
@@ -91,13 +97,16 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
           : cubic(knot, [knot[0] - w * 0.06, y0 - h * 0.2], [knot[0] + w * 0.1, h * 0.2], crown, (k - HALF) / HALF));
         // Unwoven: a timeline on its own clock that wanders across the others.
         const x0 = w * (r() * 1.3 - 0.15), x1 = w * (r() * 1.3 - 0.15);
-        const amp = w * (0.05 + r() * 0.17), freq = 1 + r() * 3, ph = r() * Math.PI * 2;
+        const amp = w * (0.045 + r() * 0.1), freq = 0.8 + r() * 1.4, ph = r() * Math.PI * 2;
+        const amp2 = w * (0.012 + r() * 0.025), freq2 = 1.8 + r() * 1.4, ph2 = r() * Math.PI * 2;
         const chaos: Pt[] = [];
-        let drift = 0;
         for (let k = 0; k <= K; k++) {
           const u = k / K;
-          drift += (r() - 0.5) * w * 0.04;
-          chaos.push([x0 + (x1 - x0) * u + Math.sin(u * freq * Math.PI * 2 + ph) * amp + drift, h * (1.06 - u * 1.14)]);
+          const wave = Math.sin(u * freq * Math.PI * 2 + ph);
+          chaos.push([
+            x0 + (x1 - x0) * u + wave * amp + Math.sin(u * freq2 * Math.PI * 2 + ph2) * amp2,
+            h * (1.06 - u * 1.14) + wave * h * 0.014,
+          ]);
         }
         return {
           chaos, order, wob: r() * Math.PI * 2,
@@ -107,11 +116,13 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
           tone: i % TONES.length,
           start: r() * STAGGER,
           dash: [8 + r() * 30, 3 + r() * 10],
+          width: 1.15 + r() * 1.25,
+          sheen: r() < 0.72,
         };
       });
       fragments = FRAGMENTS.map((fragment, i) => ({
         ...fragment,
-        thread: Math.round(i * (THREADS - 1) / (FRAGMENTS.length - 1)),
+        thread: NOTE_THREADS[i],
       }));
     };
 
@@ -123,11 +134,11 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         const e = smooth(clamp01((T - CHAOS - th.start) / (WEAVE - STAGGER)));
         ease[i] = e;
         sum += e;
-        const jit = (1 - e) * w * 0.012;
+        const jit = (1 - e) * w * 0.004;
         for (let k = 0; k <= K; k++) {
           const a = th.chaos[k], b = th.order[k], at = i * N1 + k;
-          const ax = jit ? a[0] + Math.sin(T * 7.3 + k * 0.9 + th.wob) * jit : a[0];
-          const ay = jit ? a[1] + Math.cos(T * 5.1 + k * 0.7 + th.wob) * jit * 0.4 : a[1];
+          const ax = jit ? a[0] + Math.sin(T * 2.4 + k * 0.22 + th.wob) * jit : a[0];
+          const ay = jit ? a[1] + Math.cos(T * 1.8 + k * 0.2 + th.wob) * jit * 0.6 : a[1];
           px[at] = ax + (b[0] - ax) * e;
           py[at] = ay + (b[1] - ay) * e;
         }
@@ -141,6 +152,32 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
       ctx.moveTo(px[o + from], py[o + from]);
       for (let k = from + 1; k <= to; k++) ctx.lineTo(px[o + k], py[o + k]);
       ctx.stroke();
+    };
+
+    const strokeCable = (i: number, from: number, to: number, alpha: number) => {
+      const th = threads[i], tone = c.tones[th.tone];
+      ctx.globalAlpha = alpha * 0.5;
+      ctx.strokeStyle = c.surface;
+      ctx.lineWidth = th.width + 2;
+      ctx.shadowColor = tone;
+      ctx.shadowBlur = 7;
+      ctx.shadowOffsetY = 1.2;
+      strokeThread(i, from, to);
+      ctx.globalAlpha = alpha * 0.92;
+      ctx.strokeStyle = tone;
+      ctx.lineWidth = th.width;
+      ctx.shadowBlur = th.sheen ? 4 : 2;
+      ctx.shadowOffsetY = 0;
+      strokeThread(i, from, to);
+      if (th.sheen) {
+        ctx.globalAlpha = alpha * 0.52;
+        ctx.strokeStyle = c.core;
+        ctx.lineWidth = Math.max(0.55, th.width * 0.24);
+        ctx.shadowBlur = 0;
+        strokeThread(i, from, to);
+      }
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
     };
 
     const pointAt = (i: number, s: number): Pt => {
@@ -181,17 +218,14 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 2. Color-coded statements enter on separate, imperfect timelines.
+      // 2. Layered cables enter on separate, imperfect timelines.
       if (mess > 0.01) {
-        ctx.lineWidth = 1.8;
         for (let i = 0; i < THREADS; i++) {
           const th = threads[i], e = ease[i];
           if (e >= 0.999) continue;
           const flick = 0.55 + 0.45 * Math.sin(T * (8 + (i % 5)) + th.wob);
-          ctx.strokeStyle = c.tones[th.tone];
-          ctx.globalAlpha = (1 - e) * 0.9 * flick;
           ctx.setLineDash(e < 0.5 ? th.dash : []);
-          strokeThread(i, 0, K);
+          strokeCable(i, 0, K, (1 - e) * 0.9 * flick);
           const len = th.fork < 0 ? 0 : Math.round(th.forkLen * (1 - e));
           if (len > 1) {
             const o = i * N1;
@@ -200,6 +234,8 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
             for (let j = 1; j <= len && th.fork + j <= K; j++) {
               ctx.lineTo(px[o + th.fork + j] + th.forkDir * j * w * 0.02, py[o + th.fork + j] + j * h * 0.004);
             }
+            ctx.strokeStyle = c.tones[th.tone];
+            ctx.lineWidth = 1.15;
             ctx.globalAlpha *= 0.7;
             ctx.stroke();
           }
@@ -207,16 +243,13 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         ctx.setLineDash([]);
       }
 
-      // 3. Each source keeps its color as the lower threads are pinned into the loom.
-      ctx.lineWidth = 1.35;
+      // 3. Each source keeps its color and polished core as it reaches the junction.
       for (let i = 0; i < THREADS; i++) {
         if (ease[i] <= 0.001) continue;
-        ctx.strokeStyle = c.tones[threads[i].tone];
-        ctx.globalAlpha = ease[i] * (0.2 + 0.12 * g);
-        strokeThread(i, 0, HALF);
+        strokeCable(i, 0, HALF, ease[i] * (0.2 + 0.12 * g));
       }
 
-      // 4. A tight, six-color braid leaves the shuttle as one joined record.
+      // 4. The merged cable keeps a warm, layered core with a few cool filaments.
       if (rise > 0) {
         const trace = (strand: number) => {
           const steps = Math.max(1, Math.ceil(K * rise));
@@ -230,59 +263,188 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         ctx.strokeStyle = c.brand;
         ctx.globalAlpha = 0.14 * rise;
         ctx.lineWidth = 26 + 8 * g;
+        ctx.shadowColor = c.amber;
+        ctx.shadowBlur = 12;
         trace(-1);
         ctx.stroke();
+        ctx.shadowBlur = 0;
         for (let i = 0; i < TONES.length; i++) {
           ctx.strokeStyle = c.tones[i];
-          ctx.globalAlpha = 0.96 * rise;
-          ctx.lineWidth = 3.2;
+          ctx.globalAlpha = 0.18 * rise;
+          ctx.lineWidth = 6;
+          ctx.shadowColor = c.tones[i];
+          ctx.shadowBlur = 8;
+          trace(i);
+          ctx.stroke();
+          ctx.globalAlpha = 0.94 * rise;
+          ctx.lineWidth = 2.8;
+          ctx.shadowBlur = 2;
+          trace(i);
+          ctx.stroke();
+          ctx.strokeStyle = c.core;
+          ctx.globalAlpha = 0.48 * rise;
+          ctx.lineWidth = 0.8;
+          ctx.shadowBlur = 0;
           trace(i);
           ctx.stroke();
         }
+        ctx.shadowBlur = 0;
       }
 
-      // 5. Pins and the shuttle make the convergence point read as a real loom.
-      const pulse = Math.sin(Math.PI * clamp01((T - CHAOS) / WEAVE));
-      const radius = Math.max(26, Math.min(38, w * 0.045));
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = c.loom;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(knot[0], knot[1], radius, 0, Math.PI * 2);
-      ctx.stroke();
-      for (let i = 0; i < TONES.length; i++) {
-        const angle = (i / TONES.length) * Math.PI * 2 - Math.PI / 2;
-        ctx.fillStyle = c.tones[i];
+      // 5. Medical notes pin to individual source strands.
+      const radius = Math.max(32, Math.min(46, w * 0.055));
+      const noteHeight = 28, noteRow = 32;
+      const noteBottom = h - (h < 500 ? 40 : 96);
+      const noteStart = h < 500
+        ? y0 - radius - noteHeight - 8 - noteRow
+        : Math.min(y0 + radius + 8, noteBottom - noteHeight - noteRow);
+      const noteWidth = Math.min(220, w * (h < 500 ? 0.4 : 0.44));
+      const notePositions = fragments.map((fragment, i) => {
+        const col = i % 2, row = Math.floor(i / 2);
+        const center = h < 500 ? (col ? 0.78 : 0.22) : (col ? 0.75 : 0.25);
+        return {
+          fragment,
+          col,
+          x: w * center - noteWidth / 2,
+          y: noteStart + row * noteRow,
+          node: pointAt(fragment.thread, fragment.anchor),
+        };
+      });
+      for (const { fragment, col, x, y, node } of notePositions) {
+        const edgeX = col ? x : x + noteWidth;
+        const edgeY = y + noteHeight / 2;
+        const tone = c.tones[fragment.tone];
+
         ctx.beginPath();
-        ctx.arc(knot[0] + Math.cos(angle) * radius, knot[1] + Math.sin(angle) * radius, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = c.loom;
-      ctx.beginPath();
-      ctx.arc(knot[0], knot[1], 3.5 + 3 * pulse, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.moveTo(node[0], node[1]);
+        ctx.quadraticCurveTo((node[0] + edgeX) / 2, (node[1] + edgeY) / 2 - 6, edgeX, edgeY);
+        ctx.strokeStyle = tone;
+        ctx.globalAlpha = 0.62;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
 
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = `500 ${Math.max(11, Math.min(12, w / 55))}px ${c.font}`;
-      for (let i = 0; i < fragments.length; i++) {
-        const fragment = fragments[i];
-        const e = ease[fragment.thread];
-        const labelWidth = Math.min(ctx.measureText(fragment.text).width, w * 0.46);
-        const labelX = w * (i % 2 ? 0.75 : 0.25);
-        const labelY = Math.min(h - (h < 500 ? 40 : 96), y0 + radius + 10 + Math.floor(i / 2) * 18);
         ctx.save();
-        ctx.translate(labelX, labelY);
-        ctx.globalAlpha = 0.92 - 0.08 * e;
-        ctx.strokeStyle = c.ground;
-        ctx.lineWidth = 3.5;
-        ctx.strokeText(fragment.text, 0, 0, labelWidth);
-        ctx.fillStyle = c.tones[fragment.tone];
-        ctx.fillText(fragment.text, 0, 0, labelWidth);
+        ctx.shadowColor = tone;
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = tone;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(node[0], node[1], 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = tone;
+        ctx.beginPath();
+        ctx.arc(node[0], node[1], 1.4, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
+      // 6. Concentric brass rings, timing hands, fine marks, and live connection pins.
       ctx.globalAlpha = 1;
+      const glow = 0.72 + 0.18 * Math.sin(T * 0.8);
+      ctx.shadowColor = c.amber;
+      ctx.shadowBlur = 11;
+      for (const [ring, color, lineWidth] of [
+        [radius, c.bronze, 1.5],
+        [radius * 0.76, c.amber, 1],
+        [radius * 0.48, c.bronze, 0.8],
+      ] as const) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.globalAlpha = 0.5 + glow * 0.4;
+        ctx.beginPath();
+        ctx.arc(knot[0], knot[1], ring, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.shadowBlur = 0;
+      for (let i = 0; i < 48; i++) {
+        const angle = (i / 48) * Math.PI * 2;
+        const major = i % 4 === 0;
+        const inner = radius * (major ? 0.79 : 0.85);
+        ctx.strokeStyle = major ? c.amber : c.bronze;
+        ctx.globalAlpha = major ? 0.94 : 0.6;
+        ctx.lineWidth = major ? 1.1 : 0.65;
+        ctx.beginPath();
+        ctx.moveTo(knot[0] + Math.cos(angle) * inner, knot[1] + Math.sin(angle) * inner);
+        ctx.lineTo(knot[0] + Math.cos(angle) * radius * 0.96, knot[1] + Math.sin(angle) * radius * 0.96);
+        ctx.stroke();
+      }
+
+      const pins = [0, 5, 1, 7, 3, 0, 4, 5];
+      for (let i = 0; i < pins.length; i++) {
+        const angle = (i / pins.length) * Math.PI * 2 - Math.PI / 2;
+        const x = knot[0] + Math.cos(angle) * radius * 0.9;
+        const y = knot[1] + Math.sin(angle) * radius * 0.9;
+        ctx.fillStyle = c.tones[pins[i]];
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 10;
+        ctx.globalAlpha = 0.8 + 0.2 * glow;
+        ctx.beginPath();
+        ctx.arc(x, y, i % 2 ? 2.2 : 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = c.surface;
+      ctx.beginPath();
+      ctx.arc(knot[0], knot[1], radius * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = c.amber;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(knot[0], knot[1], radius * 0.32, 0, Math.PI * 2);
+      ctx.stroke();
+      const hand = (angle: number, length: number, color: string, width: number) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 4;
+        ctx.beginPath();
+        ctx.moveTo(knot[0], knot[1]);
+        ctx.lineTo(knot[0] + Math.cos(angle) * length, knot[1] + Math.sin(angle) * length);
+        ctx.stroke();
+      };
+      hand(T * 0.12, radius * 0.24, c.amber, 1.8);
+      hand(-T * 0.09 + 1.2, radius * 0.17, c.tones[5], 1.2);
+      ctx.shadowColor = c.core;
+      ctx.shadowBlur = 9;
+      ctx.fillStyle = c.core;
+      ctx.beginPath();
+      ctx.arc(knot[0], knot[1], 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      for (const { fragment, x, y } of notePositions) {
+        const tone = c.tones[fragment.tone];
+        ctx.beginPath();
+        ctx.roundRect(x, y, noteWidth, noteHeight, 5);
+        ctx.fillStyle = c.surface;
+        ctx.globalAlpha = 0.96;
+        ctx.fill();
+        ctx.strokeStyle = tone;
+        ctx.lineWidth = 0.8;
+        ctx.globalAlpha = 0.68;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = tone;
+        ctx.beginPath();
+        ctx.arc(x + 8, y + 8, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = `600 8px ${c.font}`;
+        ctx.fillStyle = c.ink;
+        ctx.fillText(fragment.speaker, x + 14, y + 8);
+        ctx.font = `500 ${Math.max(9, Math.min(10, w / 40))}px ${c.font}`;
+        ctx.fillText(fragment.text, x + 7, y + 20, noteWidth - 14);
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
       if (!told && g > 0.985) {
         told = true;
         woven.current?.();

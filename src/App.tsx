@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
 import {
-  Activity, Award, BookOpenText, Calculator, ChevronDown, ClipboardPen, Compass, Inbox, LayoutList, LogOut, Menu, Moon, Network, ServerCog, ShieldCheck, Sun, Workflow,
+  Activity, Award, BookOpenText, Calculator, ChevronDown, ClipboardPen, Compass, Inbox, LayoutList, LogOut, Menu, Moon, Network, PanelLeftClose, PanelLeftOpen, ServerCog, ShieldCheck, Sun, Workflow,
 } from "lucide-react";
 import { api, DB_LABEL, prefetchStay } from "./data/api";
 import { PageHead, ToastProvider, useAsync } from "./ui/kit";
@@ -147,6 +147,7 @@ export default function App() {
   const session = useSession();
   const names = useDoctorNames();
   const [navOpen, setNavOpen] = useState(false);
+  const [railCollapsed, setRailCollapsed] = useState(false);
   const navToggle = useRef<HTMLButtonElement>(null);
 
   const home = session ? ACCOUNTS[session.account].home : "#/login";
@@ -192,15 +193,22 @@ export default function App() {
           </span>
         </div>
       </header>
-      <div className="body">
-        <aside className={`rail${navOpen ? " open" : ""}`} aria-label="Sections"
+      <div className={`body${railCollapsed ? " rail-collapsed" : ""}`}>
+        <aside className={`rail${navOpen ? " open" : ""}${railCollapsed ? " collapsed" : ""}`} aria-label="Sections"
           onKeyDown={(e) => { if (e.key === "Escape" && navOpen) { setNavOpen(false); navToggle.current?.focus(); } }}>
+          <div className="rail-head">
+            <span className="rail-title">Sections</span>
+            <button type="button" className="rail-collapse" aria-label={railCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-pressed={railCollapsed} title={railCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setRailCollapsed((collapsed) => !collapsed)}>
+              {railCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            </button>
+          </div>
           <button ref={navToggle} type="button" className="rail-toggle" aria-expanded={navOpen} aria-controls="rail-groups" onClick={() => setNavOpen((o) => !o)}>
             <Menu size={18} /><span>{here?.label ?? "Sections"}</span><ChevronDown size={16} className="chev" />
           </button>
           <div id="rail-groups" className="rail-groups">
           {groups.map((g) => <div key={g.title}><h4>{g.title}</h4>
-            <nav aria-label={g.title}>{g.items.map((n) => <a key={n.href} href={n.href} aria-current={isCurrent(n.href) ? "page" : undefined}><n.icon size={16} />{n.label}</a>)}</nav>
+            <nav aria-label={g.title}>{g.items.map((n) => <a key={n.href} href={n.href} aria-label={n.label} title={railCollapsed ? n.label : undefined} aria-current={isCurrent(n.href) ? "page" : undefined}><n.icon size={16} /><span className="rail-link-label">{n.label}</span></a>)}</nav>
           </div>)}
           {showNames && <div className="who">
             <div className="field"><label htmlFor="n1">Psychiatrist on shift</label><input id="n1" type="text" value={names.onShift} onChange={(e) => names.setOnShift(e.target.value)} /></div>

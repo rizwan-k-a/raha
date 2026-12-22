@@ -67,7 +67,6 @@ export function Login({ next }: { next: string }) {
   return <div className="login">
     <section className={`login-art${woven ? " woven" : ""}`} aria-hidden="true">
       <LoomStream className="login-canvas" onWoven={() => setWoven(true)} />
-      <span className="login-loom-mark"><Mark size={52} /></span>
       <div className="login-art-copy">
         <div className="before">
           <p>Illustrative medical notes disagree about what happened, and when.</p>
