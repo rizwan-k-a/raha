@@ -11,13 +11,16 @@ RAHA is a patient record that keeps **two clocks for every fact** (when it happe
 
 ## Using the app
 
-Open the site and sign in. There are three accounts; the user name and password are the same, and case, spaces, underscores and hyphens do not matter.
+Open the site and choose one of six demo accounts for one-click sign-in, or type the account name as both user name and password. Typed sign-in ignores case, spaces, underscores and hyphens.
 
 | Account | User name / password | Lands on | Can open |
 | --- | --- | --- | --- |
 | **RAHA** (review and system) | `RAHA` / `RAHA` | System (`#/panel/system`) | Everything: system map, calculations, results, integrity, how it works, diagrams, overview, and both the doctor and patient views |
-| **Doctor** | `DOCTOR` / `DOCTOR` | Caseload (`#/doctor`) | Caseload, stay records, handovers waiting, the first-shift tour and the integrity check |
-| **Patient** | `PATIENT ZERO` / `PATIENT ZERO` | Check in (`#/patient`) | Check in and *What I have shared*, bound to the first authored stay (AE0001) |
+| **Dr Kavya Rao** (doctor on shift) | `DOCTOR` / `DOCTOR` | Caseload (`#/doctor`) | Caseload, stay records, handovers waiting, the first-shift tour and the integrity check |
+| **Dr Samuel Fernandes** (incoming doctor) | `DOCTOR TWO` / `DOCTOR TWO` | Handovers waiting (`#/incoming`) | Caseload, stay records, handovers waiting, the first-shift tour and the integrity check |
+| **Arjun Menon** (patient zero) | `PATIENT ZERO` / `PATIENT ZERO` | Check in (`#/patient`) | Check in and *What I have shared*, bound to authored stay `AE0001` |
+| **Fatima Shaikh** (patient one) | `PATIENT ONE` / `PATIENT ONE` | Check in (`#/patient`) | Check in and *What I have shared*, bound to authored stay `AE0002` |
+| **Harpreet Kaur** (patient two) | `PATIENT TWO` / `PATIENT TWO` | Check in (`#/patient`) | Check in and *What I have shared*, bound to authored stay `AE0003` |
 
 The session lasts until the tab is closed. The sun or moon button switches between the two themes, **Time Loom** (dark, golden green) and **Asgard** (light, silver with Thor red); the first visit follows the system setting. The dot in the top bar shows whether the app is connected to the database.
 
@@ -35,7 +38,7 @@ Records, the caseload, the results and the integrity report each have an **Expor
 
 | Role | Page | What it does |
 | --- | --- | --- |
-| **Patient** | Check in (`#/patient`) | The PATIENT ZERO account is fixed to one stay; the RAHA account can pick any of the five demo patients. Answer the PHQ-9 (score and band update as you go) and write "in your own words". Before anything is sent, the app shows what it understood: each line is saved as something *the patient said*, never as a doctor's finding. If question 9 (thoughts of self-harm) is above 0, the Tele-MANAS helpline (14416) and 112 appear at once. |
+| **Patient** | Check in (`#/patient`) | Each patient account is fixed to its own authored stay; the RAHA account can pick any of the five demo patients. Answer the PHQ-9 (score and band update as you go) and write "in your own words". Before anything is sent, the app shows what it understood: each line is saved as something *the patient said*, never as a doctor's finding. If question 9 (thoughts of self-harm) is above 0, the Tele-MANAS helpline (14416) and 112 appear at once. |
 | | What I have shared (`#/patient/record`) | PHQ-9 over time and every statement the patient sent, exactly as written, with when it arrived. Nothing can be edited; corrections are added as new entries. |
 | **Doctor on shift** | Ward list (`#/doctor`) | The 5 authored cases, then real ICU and hospital stays (most from the locked test set). Filters: all, authored, locked test set, safety flag, handover waiting. Bars show when facts were written down across each stay. |
 | | Stay record (`#/doctor/stay/<id>`) | Drag the time slider to read the record **as of** any moment. Side by side: what RAHA shows (only facts already recorded) and the "event-time shortcut" (facts that had happened but were not yet written down, longest delays first). Also: open flags, the model score at the 24 h prediction time, latest results and scales, and "who said what" with each statement's source. At the bottom, add a recommendation and press **Hand over at this moment**: the note is built from that moment only and sealed in the audit chain. |

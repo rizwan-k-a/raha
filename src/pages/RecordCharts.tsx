@@ -8,15 +8,15 @@ import { ChartTooltip } from "@/components/charts/tooltip";
 import { ReferenceArea } from "@/components/charts/reference-area";
 
 export function RecordingChart({ data, t, discharge, ratio }: { data: { date: Date; happened: number; recorded: number }[]; t: number; discharge: number; ratio: string }) {
-  return <AreaChart data={data} aspectRatio={ratio} margin={{ top: 13, right: 13, bottom: 34, left: 13 }}>
+  return <AreaChart data={data} aspectRatio={ratio} margin={{ top: 13, right: 24, bottom: 34, left: 24 }}>
     <Grid horizontal />
     <ReferenceArea x1={new Date(t)} x2={new Date(discharge)} fill="var(--gold-soft)" fillOpacity={0.55} fadeEdges={false} />
     <Area dataKey="happened" fill="var(--gold-bright)" stroke="var(--gold-bright)" fillOpacity={0.18} />
     <Area dataKey="recorded" fill="var(--green)" stroke="var(--green)" fillOpacity={0.28} />
     <XAxis />
     <ChartTooltip rows={(pt) => [
-      { color: "var(--gold-bright)", label: "Had happened", value: Number(pt.happened) },
-      { color: "var(--green)", label: "Written down", value: Number(pt.recorded) },
+      { color: "var(--gold-bright)", label: "Event time", value: Number(pt.happened) },
+      { color: "var(--green)", label: "Recorded time", value: Number(pt.recorded) },
     ]} />
   </AreaChart>;
 }

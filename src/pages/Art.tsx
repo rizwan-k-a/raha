@@ -24,15 +24,15 @@ function rng(seed: number) {
 
 // The loom. It opens at "now", with every thread that was written down tied in; the reader drives the
 // gold "as of" line (drag, tap or arrow keys) or presses "Weave from admission" to watch the stay
-// being written. As the line passes a thread, the thread is pulled straight and tied into the
-// network of known facts. Threads that were later corrected or retracted are cut at the line,
-// fade, and go to the archive: their path is removed from the tree but counted, never deleted.
+// being written. Multiple source threads meet at a brass tunnel, then continue as one record thread.
+// Corrected or withdrawn threads split off to a separate archive path and remain visible.
 // Nothing animates until the reader asks, so the page loads without a render loop.
 
 const W = 560, H = 520, LO = 16, HI = 404, BASE_Y = 470, TRUNK_TOP = 300;
-const TONES = ["green", "river", "plum", "stone", "green", "river"].map((n) => `var(--${n})`);
+const TONES = ["gold", "amber", "bronze", "gold", "river", "amber", "green", "bronze"].map((n) => `var(--${n})`);
 const c = (n: string) => `var(--${n})`;
 const PRUNED = new Set([3, 8, 13]); // corrected or retracted later: cut at the line, then archived
+const ARCHIVE_X = 522, ARCHIVE_Y = 450, ARCHIVE_R = 15;
 
 function buildBranches() {
   const r = rng(7);
@@ -97,10 +97,11 @@ export function LoomTree() {
   const clock = `day ${Math.floor(at / 24) + 1}, ${String(Math.floor(at % 24)).padStart(2, "0")}:${String(Math.floor((at * 60) % 60)).padStart(2, "0")}`;
   const shuttle = playing ? 0.5 - 0.5 * Math.cos((t / 1300) * Math.PI) : 0;
   const labelBelow = cut + 44 < BASE_Y - 8;
+  const trunk = `M262 ${TRUNK_TOP} L 280 ${TRUNK_TOP - 220}`;
 
   return <figure className="loom-figure">
     <svg ref={ref} className={`loom-art ${dragging ? "dragging" : ""}`} viewBox={`0 0 ${W} ${H}`} role="group"
-      aria-label="A time loom. Drag the gold line through the stay: threads below it are written down and tied into the record; threads above are not yet recorded; corrected threads are cut and archived."
+      aria-label="A time loom. Source threads pass through a brass tunnel and continue as one record thread. Corrected or withdrawn threads remain separate in the archive."
       onClick={(e) => { if (!dragging) setCut(toY(e.clientY)); }}
       onPointerMove={(e) => { if (dragging) setCut(toY(e.clientY)); }}
       onPointerUp={() => setDragging(false)} onPointerCancel={() => setDragging(false)}>
@@ -116,40 +117,78 @@ export function LoomTree() {
         <rect x="-4" y="-2.5" width="16" height="5" rx="2.5" style={{ fill: c("bar-bg") }} />
       </g>
       <g fill="none" strokeLinecap="round">
-        {warps.map((x, i) => <path key={i} d={`M${x} ${BASE_Y} C ${x} ${BASE_Y - 80}, ${trunkX(i)} ${TRUNK_TOP + 120}, ${trunkX(i)} ${TRUNK_TOP}`} style={{ stroke: i % 4 === 0 ? c("loom") : c("brand") }} strokeWidth={i % 4 === 0 ? 2 : 1.6} />)}
+        {warps.map((x, i) => {
+          const d = `M${x} ${BASE_Y} C ${x} ${BASE_Y - 80}, ${trunkX(i)} ${TRUNK_TOP + 120}, ${trunkX(i)} ${TRUNK_TOP}`;
+          const tone = TONES[(i * 3) % TONES.length];
+          return <g key={i}>
+            <path d={d} style={{ stroke: tone }} strokeWidth="6" opacity="0.11" />
+            <path d={d} style={{ stroke: tone }} strokeWidth={i % 4 === 0 ? 2.3 : 1.6} />
+            <path d={d} style={{ stroke: c("thread-core") }} strokeWidth="0.7" opacity="0.6" />
+          </g>;
+        })}
       </g>
 
       {/* trunk: solid where written down, faint above */}
-      <path d={`M262 ${TRUNK_TOP} L 280 ${TRUNK_TOP - 220}`} style={{ stroke: c("brand") }} strokeWidth="9" strokeLinecap="round" clipPath="url(#loom-below)" />
-      <path d={`M262 ${TRUNK_TOP} L 280 ${TRUNK_TOP - 220}`} style={{ stroke: c("brand") }} strokeWidth="9" strokeLinecap="round" opacity="0.25" clipPath="url(#loom-above)" />
+      <path d={trunk} style={{ stroke: c("gold") }} strokeWidth="16" strokeLinecap="round" opacity="0.13" clipPath="url(#loom-below)" />
+      <path d={trunk} style={{ stroke: c("gold") }} strokeWidth="9" strokeLinecap="round" clipPath="url(#loom-below)" />
+      <path d={trunk} style={{ stroke: c("thread-core") }} strokeWidth="2" strokeLinecap="round" opacity="0.85" clipPath="url(#loom-below)" />
+      <path d={trunk} style={{ stroke: c("gold") }} strokeWidth="16" strokeLinecap="round" opacity="0.1" clipPath="url(#loom-above)" />
+      <path d={trunk} style={{ stroke: c("gold") }} strokeWidth="9" strokeLinecap="round" opacity="0.25" clipPath="url(#loom-above)" />
 
-      {/* the network of known facts */}
+      {/* the network of tied-in statements */}
       <g style={{ stroke: c("loom") }} strokeWidth="1.2" strokeDasharray="2 4" fill="none">
-        {ties.map(([a, b]) => <line key={`${a.i}-${b.i}`} x1={a.ex} y1={a.ey} x2={b.ex} y2={b.ey} opacity={Math.min(a.w, b.w) * 0.9} />)}
+        {ties.map(([a, b]) => {
+          const bend = (a.i + b.i) % 2 ? 12 : -12;
+          return <path key={`${a.i}-${b.i}`}
+            d={`M${a.ex} ${a.ey} Q ${(a.ex + b.ex) / 2 + bend} ${(a.ey + b.ey) / 2 - bend} ${b.ex} ${b.ey}`}
+            opacity={Math.min(a.w, b.w) * 0.9} />;
+        })}
       </g>
 
       {/* threads */}
       {state.map((b) => {
-        if (b.pruned && b.w >= 1) return null; // archived: the path is removed from the tree
         const w = b.w;
         // a loose curve while unknown, pulled straight as it is woven in
         const c1x = lerp(280 + b.side * 40, lerp(b.x0, b.ex, 0.33), w), c1y = lerp(b.y0 - 30, lerp(b.y0, b.ey, 0.33), w);
         const c2x = lerp(b.ex - b.side * 30, lerp(b.x0, b.ex, 0.66), w), c2y = lerp(b.ey + 30, lerp(b.y0, b.ey, 0.66), w);
         const d = `M ${b.x0} ${b.y0} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.ex} ${b.ey}`;
         if (b.pruned && w > 0) {
-          const fade = 1 - w;
-          return <g key={b.i} opacity={fade}>
-            <path d={d} style={{ stroke: c("red") }} strokeWidth={2.4} strokeDasharray="5 5" fill="none" strokeLinecap="round" />
-            <circle cx={b.ex} cy={b.ey} r={6.5} style={{ fill: c("red-soft"), stroke: c("red") }} strokeWidth={2.4} />
-            <path d={`M${b.ex - 4} ${b.ey - 4} l8 8 M${b.ex + 4} ${b.ey - 4} l-8 8`} style={{ stroke: c("red") }} strokeWidth={2} strokeLinecap="round" />
+          const archivePath = `M ${b.ex} ${b.ey} C ${b.ex + b.side * 24} ${b.ey + 62}, ${ARCHIVE_X - 52} ${ARCHIVE_Y - 46}, ${ARCHIVE_X - ARCHIVE_R} ${ARCHIVE_Y}`;
+          return <g key={b.i}>
+            <path d={d} style={{ stroke: c("red") }} strokeWidth="6" opacity={0.12 * (1 - w)} fill="none" strokeLinecap="round" />
+            <path d={d} style={{ stroke: c("red") }} strokeWidth="2.4" strokeDasharray="5 5" opacity={0.65 * (1 - w)} fill="none" strokeLinecap="round" />
+            <path d={archivePath} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - w}
+              style={{ stroke: c("red") }} strokeWidth="3" opacity={w} fill="none" strokeLinecap="round" />
+            <path d={archivePath} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - w}
+              style={{ stroke: c("thread-core") }} strokeWidth="0.8" opacity={0.55 * w} fill="none" strokeLinecap="round" />
+            <circle cx={b.ex} cy={b.ey} r="6.5" style={{ fill: c("red-soft"), stroke: c("red") }} strokeWidth="2.4" opacity={w} />
+            <path d={`M${b.ex - 4} ${b.ey - 4} l8 8 M${b.ex + 4} ${b.ey - 4} l-8 8`}
+              style={{ stroke: c("red") }} strokeWidth="2" strokeLinecap="round" opacity={1 - w} />
           </g>;
         }
         return <g key={b.i} opacity={w > 0 ? 1 : 0.3}>
-          <path d={d} style={{ stroke: b.tone }} strokeWidth={w > 0 ? 2.4 : 2.2} fill="none" strokeLinecap="round" />
+          <path d={d} style={{ stroke: b.tone }} strokeWidth="7" opacity="0.12" fill="none" strokeLinecap="round" />
+          <path d={d} style={{ stroke: b.tone }} strokeWidth={w > 0 ? 2.8 : 2.2} fill="none" strokeLinecap="round" />
+          <path d={d} style={{ stroke: c("thread-core") }} strokeWidth="0.8" opacity="0.55" fill="none" strokeLinecap="round" />
           <circle cx={b.ex} cy={b.ey} r={w > 0 ? 6.5 : 6} style={{ fill: w > 0 ? b.tone : c("surface"), stroke: b.tone }} strokeWidth={2.4} />
           {w > 0 && w < 1 && <circle cx={b.ex} cy={b.ey} r={7 + (1 - w) * 10} fill="none" style={{ stroke: c("loom") }} strokeWidth={2} opacity={1 - w} />}
         </g>;
       })}
+
+      {/* the brass tunnel gathers many source strands into the single record thread */}
+      <g aria-hidden="true">
+        <ellipse cx="271" cy={TRUNK_TOP} rx="42" ry="19" style={{ fill: c("surface"), stroke: c("bronze") }} strokeWidth="2" />
+        <ellipse cx="271" cy={TRUNK_TOP} rx="31" ry="13" fill="none" style={{ stroke: c("gold") }} strokeWidth="2" />
+        <ellipse cx="271" cy={TRUNK_TOP} rx="19" ry="7" fill="none" style={{ stroke: c("thread-core") }} strokeWidth="1.5" />
+        <circle cx="271" cy={TRUNK_TOP} r="3" style={{ fill: c("thread-core") }} />
+      </g>
+
+      {/* corrected or withdrawn strands remain separate and visible at the archive spool */}
+      <g aria-hidden="true">
+        <circle cx={ARCHIVE_X} cy={ARCHIVE_Y} r={ARCHIVE_R} style={{ fill: c("red-soft"), stroke: c("red") }} strokeWidth="1.8" />
+        <circle cx={ARCHIVE_X} cy={ARCHIVE_Y} r="8" fill="none" style={{ stroke: c("red") }} strokeWidth="1.4" />
+        <circle cx={ARCHIVE_X} cy={ARCHIVE_Y} r="3" style={{ fill: c("thread-core") }} />
+      </g>
 
       {/* the as-of line: drag it */}
       <g className="loom-handle" role="slider" tabIndex={0} aria-label="As-of moment" aria-orientation="vertical"
@@ -182,8 +221,8 @@ export function LoomTree() {
       </g>
     </svg>
     <figcaption className="loom-caption">
-      <span><i className="sw" style={{ background: "var(--loom)" }} />Drag the gold line through the stay</span>
-      <span><i className="sw" style={{ background: "var(--red)" }} />Corrected threads are cut and archived</span>
+      <span><i className="sw" style={{ background: "var(--loom)" }} />Drag the as-of line; one main thread carries the record</span>
+      <span><i className="sw" style={{ background: "var(--red)" }} />Corrected or withdrawn threads stay separate in the archive</span>
       <button className="btn" onClick={replay} disabled={playing}>{playing ? "Weaving…" : "Weave from admission"}</button>
     </figcaption>
   </figure>;

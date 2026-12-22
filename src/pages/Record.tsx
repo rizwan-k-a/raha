@@ -22,6 +22,16 @@ const PHQ_RATIO = "5 / 1";
 const ChartSlot = ({ ratio }: { ratio: string }) => <div className="skeleton" style={{ width: "100%", aspectRatio: ratio }} aria-hidden="true" />;
 const TYPES = ["diagnosis", "observation", "medication", "document", "assessment"] as const;
 const PLURAL: Record<string, string> = { diagnosis: "Diagnoses", observation: "Results and scales", medication: "Medicine orders", document: "Notes", assessment: "Questionnaires" };
+const RECORD_SECTIONS = [
+  { id: "record-timeline", label: "Timeline" },
+  { id: "record-safety", label: "Safety & flags" },
+  { id: "record-results", label: "Results" },
+  { id: "record-ratings", label: "Rating scales" },
+  { id: "record-medicines", label: "Medicines" },
+  { id: "record-statements", label: "Statements" },
+  { id: "record-notes", label: "Notes" },
+  { id: "record-handover", label: "Handover" },
+] as const;
 
 export function RecordPage({ encounter, role, names }: { encounter: string; role: Role; names: Names }) {
   const stay = useAsync(() => api.stay(encounter), [encounter]);
@@ -73,6 +83,15 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
     ...v.links.filter((l) => l.relationship_type === "contradicts").map((l) => ({ text: `Contradiction: ${l.note ?? l.rule}`, tone: "gold" as const })),
     ...v.links.filter((l) => l.relationship_type === "corrects").map((l) => ({ text: `Correction on record: ${l.note ?? l.rule}`, tone: "gold" as const })),
   ];
+  const jumpTo = (id: string) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const topbarHeight = document.querySelector(".topbar")?.getBoundingClientRect().height ?? 56;
+    const controlHeight = document.querySelector(".record-control")?.getBoundingClientRect().height ?? 0;
+    const top = window.scrollY + target.getBoundingClientRect().top - topbarHeight - controlHeight - 16;
+    window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    target.focus({ preventScroll: true });
+  };
 
   const chart = useMemo(() => {
     const n = 48;
@@ -102,31 +121,48 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
           : <span className="small muted">Real de-identified stay from an open research dataset. Dates are shifted by the dataset to protect privacy.</span>}
       </div>
 
-      {/* ------------------------------------------------ the loom */}
-      <Card title={<><CalendarClock size={16} style={{ verticalAlign: -3 }} /> Read the record as of {fmt(t, tz)} {tzLabel(s.authored)}</>}
-        sub={`${hrs(t - s.admit)} from the start of care. Move the thread: only what was written down by then is shown on this page.`}
-        actions={<>
-          <button className="btn" onClick={() => { setPlaying(false); setT(s.index); }}>{s.authored ? "First 24 h" : "Prediction time (24 h)"}</button>
-          <button className="btn" onClick={() => { setPlaying(false); setT(s.discharge); }}>{s.open ? "Now" : "Discharge"}</button>
-          <button className="btn primary" onClick={() => { if (t >= s.discharge) setT(s.admit); setPlaying(!playing); }}>{playing ? <Pause size={15} /> : <Play size={15} />}{playing ? "Pause" : "Play the stay"}</button>
-        </>}>
+      <section className="record-control" aria-label="Record timeline controls">
+        <div className="record-control-head">
+          <div>
+            <div className="record-control-title"><CalendarClock size={16} /><strong>Read as of {fmt(t, tz)} {tzLabel(s.authored)}</strong></div>
+            <p className="record-control-summary small muted">
+              {v.asof.length.toLocaleString()} recorded · {v.late.length.toLocaleString()} event-time facts not yet recorded · {flags.length} flags to review
+            </p>
+          </div>
+          <div className="btn-row record-control-actions">
+            <button className="btn" aria-label={s.authored ? "Go to the first 24 hours" : "Go to prediction time (24 hours)"} onClick={() => { setPlaying(false); setT(s.index); }}>
+              <span className="record-control-full">{s.authored ? "First 24 h" : "Prediction time (24 h)"}</span><span className="record-control-compact">24h</span>
+            </button>
+            <button className="btn" aria-label={s.open ? "Go to now" : "Go to discharge"} onClick={() => { setPlaying(false); setT(s.discharge); }}>
+              <span className="record-control-full">{s.open ? "Now" : "Discharge"}</span><span className="record-control-compact">{s.open ? "Now" : "End"}</span>
+            </button>
+            <button className="btn" aria-label={playing ? "Pause the stay" : "Play the stay"} onClick={() => { if (t >= s.discharge) setT(s.admit); setPlaying(!playing); }}>
+              {playing ? <Pause size={15} /> : <Play size={15} />}<span className="record-control-full">{playing ? "Pause" : "Play the stay"}</span><span className="record-control-compact">{playing ? "Pause" : "Play"}</span>
+            </button>
+          </div>
+        </div>
         <div className="loom">
           <div className="knots" aria-hidden="true">
             {s.documents.map((d) => <i key={d.document_id} className="knot" style={{ left: `${((d.recorded_at - s.admit) / span) * 100}%` }} title={d.title} />)}
             {!s.authored && <span className="pin" style={{ left: `${((s.index - s.admit) / span) * 100}%` }}>prediction time</span>}
           </div>
           <input type="range" min={s.admit} max={s.discharge} step={60000} value={t} style={{ ["--p" as string]: `${p}%` }}
-            onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} aria-label="Moment to read the record at" />
+            onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} aria-label="Moment to read the record at"
+            aria-valuetext={`As of ${fmt(t, tz)} ${tzLabel(s.authored)}; ${v.asof.length} facts recorded and ${v.late.length} event-time facts recorded later`} />
         </div>
-        <div className="loom-ends"><span>Care began {fmt(s.admit, tz)}</span><span>Gold ticks: notes signed</span><span>{s.open ? "Now" : "Discharged"} {fmt(s.discharge, tz)}</span></div>
+        <div className="loom-ends"><span>Care began {fmt(s.admit, tz)}</span><span>Gold ticks: note recording times</span><span>{s.open ? "Now" : "Discharged"} {fmt(s.discharge, tz)}</span></div>
+        <nav className="record-jumps" aria-label="Jump to record sections">
+          {RECORD_SECTIONS.filter((section) => section.id !== "record-ratings" || v.scores.length > 0)
+            .map((section) => <button key={section.id} type="button" onClick={() => jumpTo(section.id)}>{section.label}</button>)}
+        </nav>
+      </section>
 
-        <div style={{ marginTop: "var(--s3)" }}>
-          <Suspense fallback={<ChartSlot ratio={RECORDING_RATIO} />}>
-            <RecordingChart data={chart} t={t} discharge={s.discharge} ratio={RECORDING_RATIO} />
-          </Suspense>
-          <p className="small muted">Gold: facts that had happened. Green: facts written down. The gap is what a model trained on event time quietly uses before anyone could know it. Shaded: after the moment you are reading.</p>
-        </div>
-      </Card>
+      <div id="record-timeline" className="record-anchor" tabIndex={-1} aria-label="Event and recorded time chart">
+        <Suspense fallback={<ChartSlot ratio={RECORDING_RATIO} />}>
+          <RecordingChart data={chart} t={t} discharge={s.discharge} ratio={RECORDING_RATIO} />
+        </Suspense>
+        <p className="small muted">Gold: Event time. Green: Recorded time. At this moment, {v.evt.length.toLocaleString()} facts had reached their event time and {v.asof.length.toLocaleString()} had been recorded. The gap is information a model could not yet know; shading marks the part of the stay after the selected moment.</p>
+      </div>
 
       <div className="compare">
         <div>
@@ -137,7 +173,7 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
         </div>
         <div>
           <h3>Event-time shortcut (what a leaky model sees)</h3>
-          <div className="stat gold"><b>{v.evt.length.toLocaleString()}</b><span>facts that had happened, <b>{v.late.length}</b> not yet written down</span></div>
+          <div className="stat gold"><b>{v.evt.length.toLocaleString()}</b><span>facts by event time, <b>{v.late.length}</b> not yet recorded</span></div>
           <div style={{ marginTop: "var(--s2)" }}>{TYPES.map((k) => <div className="kv" key={k}><span>{PLURAL[k] ?? human(k)}</span><b>{v.e[k] ?? 0}{(v.e[k] ?? 0) > (v.a[k] ?? 0) && <span className="tag gold" style={{ marginLeft: "var(--s-1)" }}>+{(v.e[k] ?? 0) - (v.a[k] ?? 0)} early</span>}</b></div>)}</div>
         </div>
       </div>
@@ -145,33 +181,37 @@ function RecordView({ s, role, names, back, chain, chainError, reloadChain, relo
       {v.late.length > 0 && <Card title={<><AlertTriangle size={16} style={{ verticalAlign: -3, color: "var(--gold)" }} /> Seen too early by the shortcut</>} sub="Had happened by this moment but was not yet in the record. Longest delays first.">
         <div className="rows">{v.late.slice(0, 6).map((f, i) => <div key={i} className="kv" style={{ alignItems: "baseline" }}>
           <span><b>{f[2] ?? f[1]}</b> <span className="muted">· {f[0]}</span></span>
-          <span className="small muted num">happened {fmt(f[4], tz)} · recorded {fmt(f[5], tz)} ({hrs(f[5] - t)} from now)</span>
+          <span className="small muted num">Event time: {fmt(f[4], tz)} · Recorded time: {fmt(f[5], tz)} ({hrs(f[5] - t)} from now)</span>
         </div>)}</div>
       </Card>}
 
-      <div className="grid-2">
-        <Card title="Open flags" sub={`As of ${fmt(t, tz)} ${tzLabel(s.authored)}`}>
-          <div className="stack" style={{ gap: "var(--s1)" }}>
-            {flags.map((f, i) => <div key={i} className={`notice ${f.tone}`}><ShieldAlert size={16} /><span>{f.text}</span></div>)}
-            {!flags.length && <div className="notice green"><BadgeCheck size={16} />No open safety flags in the record at this moment.</div>}
-          </div>
-        </Card>
-        <RiskCard s={s} t={t} />
+      <div id="record-safety" className="record-anchor" tabIndex={-1}>
+        <div className="grid-2">
+          <Card title="Open flags" sub={`As of ${fmt(t, tz)} ${tzLabel(s.authored)}`}>
+            <div className="stack" style={{ gap: "var(--s1)" }}>
+              {flags.map((f, i) => <div key={i} className={`notice ${f.tone}`}><ShieldAlert size={16} /><span>{f.text}</span></div>)}
+              {!flags.length && <div className="notice green"><BadgeCheck size={16} />No open safety flags in the record at this moment.</div>}
+            </div>
+          </Card>
+          <RiskCard s={s} t={t} />
+        </div>
       </div>
 
       <div className="grid-2">
-        <Measures s={s} t={t} />
-        <Meds s={s} t={t} />
+        <div id="record-results" className="record-anchor" tabIndex={-1}><Measures s={s} t={t} /></div>
+        <div id="record-medicines" className="record-anchor" tabIndex={-1}><Meds s={s} t={t} /></div>
       </div>
 
-      {v.scores.length > 0 && <Scores s={s} t={t} />}
+      {v.scores.length > 0 && <div id="record-ratings" className="record-anchor" tabIndex={-1}><Scores s={s} t={t} /></div>}
 
-      <Statements s={s} t={t} />
+      <div id="record-statements" className="record-anchor" tabIndex={-1}><Statements s={s} t={t} /></div>
 
-      <Documents s={s} t={t} />
+      <div id="record-notes" className="record-anchor" tabIndex={-1}><Documents s={s} t={t} /></div>
 
-      <Handover s={s} t={t} role={role} names={names} chain={chain} chainError={chainError} flags={flags.map((f) => f.text)}
-        onChange={() => { reloadChain(); reloadStay(); }} />
+      <div id="record-handover" className="record-anchor" tabIndex={-1}>
+        <Handover s={s} t={t} role={role} names={names} chain={chain} chainError={chainError} flags={flags.map((f) => f.text)}
+          onChange={() => { reloadChain(); reloadStay(); }} />
+      </div>
     </div>}
   </>;
 }
@@ -206,7 +246,10 @@ function Measures({ s, t }: { s: Stay; t: number }) {
   const latest = [...known.values()].sort((a, b) => b[5] - a[5]).slice(0, 8);
   return <Card title={<><FlaskConical size={16} style={{ verticalAlign: -3 }} /> Results and rating scales</>} sub="Latest value of each, as of this moment">
     <div className="rows">
-      {latest.map((f, i) => <div key={i} className="kv"><span>{f[2] || f[1]}</span><b>{f[3] ?? "reported"} <span className="muted small">· {fmt(f[5], tz)}</span></b></div>)}
+      {latest.map((f, i) => <div key={i} className="kv">
+        <span>{f[2] || f[1]}<span className="record-times small muted">Event time: {fmt(f[4], tz)}<br />Recorded time: {fmt(f[5], tz)}</span></span>
+        <b>{f[3] ?? "reported"}</b>
+      </div>)}
       {!latest.length && <span className="muted small">No results written down yet.</span>}
     </div>
     {pending.length > 0 && <div className="notice gold" style={{ marginTop: "var(--s2)" }}><CalendarClock size={16} />
@@ -222,8 +265,12 @@ function Meds({ s, t }: { s: Stay; t: number }) {
   const list = [...byName.values()].sort((a, b) => b[5] - a[5]).slice(0, 8);
   return <Card title={<><Pill size={16} style={{ verticalAlign: -3 }} /> Medicines ordered</>} sub={`${byName.size} distinct order${byName.size === 1 ? "" : "s"} as of this moment`}>
     <div className="rows">
-      {list.map((m, i) => <div key={i} className="kv"><span>{m[2]}{m[1] !== "other" && <span className="muted"> · {human(m[1])}</span>}</span>
-        <b className="small">{m[4] > t ? <span className="tag line">starts {fmt(m[4], tz)}</span> : <span className="muted">since {fmt(m[4], tz)}</span>}</b></div>)}
+      {list.map((m, i) => <div key={i} className="kv">
+        <span>{m[2]}{m[1] !== "other" && <span className="muted"> · {human(m[1])}</span>}
+          <span className="record-times small muted">Event time: {fmt(m[4], tz)}<br />Recorded time: {fmt(m[5], tz)}</span>
+        </span>
+        <b className="small">{m[4] > t ? <span className="tag line">starts later</span> : <span className="muted">ordered</span>}</b>
+      </div>)}
       {!list.length && <span className="muted small">No medicine orders written down yet.</span>}
     </div>
   </Card>;
@@ -234,7 +281,7 @@ function Scores({ s, t }: { s: Stay; t: number }) {
   const tz = tzFor(s.authored);
   const all = s.assessments.filter((a) => a.recorded_at <= t).sort((a, b) => a.recorded_at - b.recorded_at);
   const phq = all.filter((a) => a.instrument === "PHQ-9");
-  return <Card title="Rating scales" sub="PHQ-9 (depression, 0 to 27) and GAD-7 (anxiety, 0 to 21). Item 9 asks about thoughts of death or self-harm.">
+  return <Card title="Rating scales" sub="PHQ-9 (depression, 0 to 27) and GAD-7 (anxiety, 0 to 21). Item 9 asks about thoughts of death or self-harm. The chart follows recorded time; each row shows both clocks.">
     {phq.length >= 2 && <div style={{ marginBottom: "var(--s2)" }}>
       <Suspense fallback={<ChartSlot ratio={PHQ_RATIO} />}>
         <PhqChart data={phq.map((a) => ({ date: new Date(a.recorded_at), score: a.total_score }))} ratio={PHQ_RATIO} />
@@ -243,7 +290,7 @@ function Scores({ s, t }: { s: Stay; t: number }) {
     <div className="rows">{all.map((a) => <div key={a.assessment_id} className="kv" style={{ alignItems: "center" }}>
       <span><b>{a.instrument} {a.total_score}</b> <span className="muted">· {a.severity_band}</span>
         {a.item9_positive && <span className="tag red" style={{ marginLeft: "var(--s-1)" }}>item 9 = {a.item_scores[8]}</span>}</span>
-      <span className="small muted">{a.source_dataset === "raha_portal" ? "Patient portal" : a.donor_seqn ? `NHANES answers linked by rule (respondent ${a.donor_seqn})` : "Recorded by the care team"} · {fmt(a.recorded_at, tz)}</span>
+      <span className="small muted">{a.source_dataset === "raha_portal" ? "Patient portal" : a.donor_seqn ? `NHANES answers linked by rule (respondent ${a.donor_seqn})` : "Recorded by the care team"} · Event time: {fmt(a.administered_at, tz)} · Recorded time: {fmt(a.recorded_at, tz)}</span>
     </div>)}</div>
   </Card>;
 }
@@ -273,7 +320,10 @@ function Statements({ s, t }: { s: Stay; t: number }) {
             <p>“{e.text}”</p>
             {again && <p className="small" style={{ color: "var(--gold)" }}>Re-read with today's rules: {again}. The stored row is never edited; flagged for review.</p>}
           </div>
-          <time>{fmt(e.recorded_at, tz)}</time>
+          <div className="stmt-times small muted">
+            <span>Event time: <time>{fmt(e.event_time, tz)}</time></span>
+            <span>Recorded time: <time>{fmt(e.recorded_at, tz)}</time></span>
+          </div>
         </div>;
       })}
       {!ev.length && <span className="muted small">No statements written down yet at this moment.</span>}
@@ -294,7 +344,7 @@ function Documents({ s, t }: { s: Stay; t: number }) {
   const tz = tzFor(s.authored);
   const docs = s.documents.filter((d) => d.recorded_at <= t).slice().reverse();
   const hidden = s.documents.length - docs.length;
-  return <Card title={<><FileText size={16} style={{ verticalAlign: -3 }} /> Notes and statements</>} sub={`${docs.length} signed by this moment${hidden ? `, ${hidden} more later in the stay` : ""}. Each is stored with a SHA-256 fingerprint.`}>
+  return <Card className="record-documents" title={<><FileText size={16} style={{ verticalAlign: -3 }} /> Notes and statements</>} sub={`${docs.length} signed by this moment${hidden ? `, ${hidden} more later in the stay` : ""}. Each is stored with a SHA-256 fingerprint.`}>
     <div className="rows">
       {docs.map((d) => {
         const src = SOURCE_NOTE[d.source_dataset] ?? { tone: "line", text: d.source_dataset };
@@ -302,7 +352,7 @@ function Documents({ s, t }: { s: Stay; t: number }) {
           <summary style={{ cursor: "pointer", listStyle: "none" }}>
             <div className="kv" style={{ borderTop: 0, alignItems: "baseline" }}>
               <span><b>{d.title}</b> <span className="muted">· {d.author ?? d.author_actor_type}</span></span>
-              <span className="small muted num">described {fmt(d.event_time, tz)} · signed {fmt(d.recorded_at, tz)}</span>
+              <span className="small muted num">Event time: {fmt(d.event_time, tz)} · Recorded time: {fmt(d.recorded_at, tz)}</span>
             </div>
             <span className={`tag ${src.tone}`}>{src.text}</span>
           </summary>
