@@ -277,7 +277,7 @@ Gently rounded controls (8px) and containers (12px); fully round pills for tags,
 The time control on a record: a 6px track filled with the thread green up to the chosen moment, gold knots for every moment something was written down, and a gold pin with the time above the thumb. It is the record's "as of" control and the only slider in the product.
 
 ### Sign-in loom (signature)
-An original canvas of warm gold, amber and bronze threads, with occasional teal and green. They begin to gather almost at once, turning the brass timing dial once as they meet and build one gently flowing braid. Medical note cards stay pinned to their source threads as the cables sway and light travels toward the knot and along the joined record. Asgard uses a warmer strand core, lighter cable passes and tighter glows for crisp definition on silver; Time Loom keeps its soft luminous falloff. It pauses off screen or in a hidden tab, draws one still woven frame under reduced motion and stays hidden from assistive technology.
+An original canvas of warm gold, amber and bronze threads, with occasional teal and green. They begin to gather almost at once, turning the brass timing dial once as they meet and build one gently flowing braid. Medical note cards stay pinned to their source threads as the cables sway and light travels toward the knot and along the joined record. Asgard uses a more saturated brass, amber, teal and olive palette, a brighter core and stronger cable passes for vivid definition on silver; Time Loom keeps its existing soft luminous palette. It pauses off screen or in a hidden tab, draws one still woven frame under reduced motion and stays hidden from assistive technology.
 
 ## Do's and Don'ts
 

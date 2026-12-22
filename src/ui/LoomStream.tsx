@@ -50,15 +50,15 @@ function palette() {
   const get = (n: string) => cs.getPropertyValue(n).trim();
   return {
     light: document.documentElement.dataset.theme === "light",
-    brand: get("--brand"),
-    loom: get("--loom"),
-    amber: get("--amber"),
-    bronze: get("--bronze"),
-    core: get("--thread-core"),
+    brand: get("--loom-art-brand"),
+    loom: get("--loom-art-now"),
+    amber: get("--loom-art-amber"),
+    bronze: get("--loom-art-bronze"),
+    core: get("--loom-art-core"),
     ground: get("--parchment"),
     surface: get("--surface"),
     ink: get("--ink"),
-    tones: TONES.map((t) => get(`--${t}`)),
+    tones: TONES.map((t) => get(`--loom-art-${t}`)),
     font: get("--font-text"),
   };
 }
@@ -166,17 +166,17 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
       const th = threads[i], tone = c.tones[th.tone];
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 1;
-      ctx.globalAlpha = alpha * (c.light ? 0.11 : 0.2);
+      ctx.globalAlpha = alpha * (c.light ? 0.16 : 0.2);
       ctx.strokeStyle = tone;
       ctx.lineWidth = th.width + 4;
       strokeThread(i, from, to);
-      ctx.globalAlpha = alpha * (c.light ? 0.84 : 0.92);
+      ctx.globalAlpha = alpha * (c.light ? 0.98 : 0.92);
       ctx.strokeStyle = tone;
       ctx.lineWidth = th.width;
       ctx.shadowOffsetY = 0;
       strokeThread(i, from, to);
       if (th.sheen) {
-        ctx.globalAlpha = alpha * (c.light ? 0.6 : 0.52);
+        ctx.globalAlpha = alpha * (c.light ? 0.75 : 0.52);
         ctx.strokeStyle = c.core;
         ctx.lineWidth = Math.max(0.55, th.width * 0.24);
         ctx.shadowBlur = 0;
@@ -252,7 +252,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
       // 3. Each source keeps its color and polished core as it reaches the junction.
       for (let i = 0; i < THREADS; i++) {
         if (ease[i] <= 0.001) continue;
-        strokeCable(i, 0, HALF, ease[i] * (0.2 + 0.12 * g));
+        strokeCable(i, 0, HALF, ease[i] * (c.light ? 0.28 + 0.2 * g : 0.2 + 0.12 * g));
       }
 
       // 4. The merged cable keeps a warm, layered core with a few cool filaments.
@@ -267,7 +267,7 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
           }
         };
         ctx.strokeStyle = c.brand;
-        ctx.globalAlpha = (c.light ? 0.08 : 0.14) * rise;
+        ctx.globalAlpha = 0.14 * rise;
         ctx.lineWidth = 26 + 8 * g;
         ctx.shadowColor = c.amber;
         ctx.shadowBlur = shadowBlur(8);
@@ -276,16 +276,16 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
         ctx.shadowBlur = 0;
         for (let i = 0; i < TONES.length; i++) {
           ctx.strokeStyle = c.tones[i];
-          ctx.globalAlpha = (c.light ? 0.1 : 0.16) * rise;
+          ctx.globalAlpha = (c.light ? 0.14 : 0.16) * rise;
           ctx.lineWidth = 5;
           trace(i);
           ctx.stroke();
-          ctx.globalAlpha = (c.light ? 0.84 : 0.94) * rise;
+          ctx.globalAlpha = (c.light ? 0.98 : 0.94) * rise;
           ctx.lineWidth = 2.2;
           trace(i);
           ctx.stroke();
           ctx.strokeStyle = c.core;
-          ctx.globalAlpha = (c.light ? 0.6 : 0.4) * rise;
+          ctx.globalAlpha = (c.light ? 0.78 : 0.4) * rise;
           ctx.lineWidth = 0.7;
           ctx.shadowBlur = 0;
           trace(i);
