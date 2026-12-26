@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, Calculator, Clock3, LifeBuoy, Link2, LockKeyhole, ServerCog, ShieldCheck, ShieldX, UsersRound } from "lucide-react";
 import { api } from "../data/api";
 import { fmt, human, useAsync, useToast, WhoTag } from "../ui/kit";
+import { SHORT_NAME, SUBTITLE } from "../title";
 import { LoomTree } from "./Art";
 
 // Overview for the RAHA account. Structure: claim → problem → live product → proof → where to go next.
@@ -85,7 +86,7 @@ export function Landing() {
     {/* 6 · closing footer */}
     <footer className="lp-foot">
       <div>
-        <b>RAHA</b> · Record Attribution and Health Architecture. A research prototype for a final-year review; not for clinical use.
+        <b>{SHORT_NAME}</b>: {SUBTITLE}. A research prototype for a final-year review; not for clinical use.
       </div>
       <div>Real data: MIMIC-IV and eICU-CRD open demo subsets (PhysioNet), de-identified and date-shifted. Five present-day Indian cases are fictional, written for the walk-through, and never used by any model.</div>
       <div className="lp-crisis"><LifeBuoy size={16} /> In India, if you are thinking about ending your life: Tele-MANAS <a href="tel:14416">14416</a> (free, 24 hours) or emergency <a href="tel:112">112</a>.</div>
