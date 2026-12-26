@@ -83,7 +83,7 @@ b = b / b.sum() * 100
 ax = b[['MIMIC labs', 'MIMIC vitals', 'EICU labs', 'EICU vitals']].plot.bar(color=[BLUE, AQUA, ORANGE, YELLOW], figsize=(9, 3.6), rot=0, width=0.8, edgecolor='white')
 ax.set_title('How long after the event each result entered the record'); ax.set_ylabel('% of results'); ax.set_xlabel('')
 plt.tight_layout(); plt.show()""",
-"""MD:Diagnoses are the extreme case: MIMIC assigns codes at discharge, and in eICU the median diagnosis is entered about 22 hours after ICU admission.""",
+"""MD:Diagnoses are the extreme case: MIMIC assigns codes at discharge, and in eICU half of all diagnosis entries, repeats included, are made more than 22 hours after ICU admission (first entry of each diagnosis in a stay: median 1.6 hours).""",
 "sql(\"SELECT left(diagnosis_id, 2) = 'ED' AS eicu, psych_group, count(*) AS codes, round(avg(hours_until_recorded), 1) AS avg_hours_until_recorded FROM rpt.fact_diagnosis GROUP BY 1, 2 ORDER BY 1, 3 DESC\")",
 """MD:## The as-of query on one patient
 

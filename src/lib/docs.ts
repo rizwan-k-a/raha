@@ -338,7 +338,7 @@ export function resultsDoc(overview: Overview): ExportDoc {
         paragraphs: [
           "These are open demo subsets of MIMIC-IV and eICU. They are enough to show the leakage effect, not to claim a clinical model.",
           "The outcomes are hospital outcomes (death, readmission), not suicide or self-harm. Real psychiatric outcomes are rare and are not in open data.",
-          "Documents for real stays are linked by a stated rule from MTSamples and Counsel Chat, because the demos hold no notes.",
+          "Documents for real stays are linked by a stated rule from MTSamples and Counsel Chat, because the demos hold no notes. The 2,449 notes reuse 572 MTSamples entries (514 distinct texts), and note and statement times are simulated.",
           "The authored Indian cases are for the walk-through only. They have no outcome and no split, so no model ever sees them.",
           "Not for clinical use. A research prototype for a final-year review.",
         ],

@@ -104,6 +104,6 @@ npx shadcn@latest add @reactbits-starter/ascii-stream-tw
 ## Honest limits
 
 - The model predicts in-hospital death (eICU) or 30-day return (MIMIC), not a psychiatric outcome: no open dataset has psychiatric labels with both timestamps. It tests the method.
-- Notes, patient statements and PHQ-9 answers are real text from other people, linked to patients by a stated rule; every column says whether it is sourced, linked, derived or filled.
+- Notes, patient statements and PHQ-9 answers are real text from other people, linked to patients by a stated rule. The 2,449 notes reuse 572 MTSamples entries (514 distinct texts), and the times on notes, statements and PHQ-9 answers are simulated. Every column says whether it is sourced, linked, derived or filled.
 - NLP accuracy on this text has not been measured yet (planned: 200 hand-labelled statements, Cohen's kappa).
 - Sign-in is a demo gate in the browser. The anon key can call every `raha_*` function directly; real accounts need Supabase Auth and row-level access rules.
