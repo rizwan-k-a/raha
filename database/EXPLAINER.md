@@ -1,6 +1,6 @@
 # RAHA scores, metrics and tests, explained
 
-This page explains every number the RAHA demo shows: why it is used, the research behind it, how it was tested, and how to say it in plain words. All results below come from `database/etl/evaluate.py` and `database/tests/` run on the database built from open data (seed 2026): 1,941 real patients from 187 hospitals (MIMIC-IV demo and eICU demo). They are in the `rpt.model_results`, `rpt.leakage_audit` and `rpt.data_split` tables.
+This page explains every number the RAHA demo shows: why it is used, the research behind it, how it was tested, and how to say it in plain words. All results below come from `database/etl/evaluate.py` and `database/tests/` run on the database built from open data (seed 2026): 1,941 real patients from 187 hospitals (MIMIC-IV demo and eICU demo). The experiment itself uses fewer: 1,621 eICU patients (the main analysis) and 100 MIMIC patients, those with a stay that has an outcome and a prediction time. They are in the `rpt.model_results`, `rpt.leakage_audit` and `rpt.data_split` tables.
 
 ## 1. The idea in one paragraph
 
@@ -36,7 +36,7 @@ Reporting follows the TRIPOD+AI statement (Collins et al., 2024, *BMJ* 385:e0783
 
 | | MIMIC cohort | eICU cohort |
 | --- | --- | --- |
-| Patients, hospitals | 100 patients, 1 hospital | 1,841 patients, 186 hospitals |
+| Patients, hospitals | 100 patients, 1 hospital | 1,621 patients in the analysis (1,841 patients, 186 hospitals in the database) |
 | Stays | 275 hospital stays | 1,895 hospital stays still in hospital 24 h after ICU admission |
 | Outcome (real, never filled) | new hospital or ED visit, or death, within 30 days of discharge: 89 (32.4%) | death before hospital discharge: 135 (7.1%) |
 | Prediction time | 24 h after admission (or discharge if sooner) | 24 h after the first ICU admission |
@@ -44,7 +44,7 @@ Reporting follows the TRIPOD+AI statement (Collins et al., 2024, *BMJ* 385:e0783
 | Development set | 75 patients, 195 stays | 1,322 patients, 1,514 stays |
 | Cross-validation | 5 folds by patient, repeated 20 times | 5 folds by patient, repeated 10 times |
 
-- **Features** (26, same definitions in every condition and cohort): age, sex, prior stays, hours observed, diagnosis counts and depression / alcohol / self-harm flags, last creatinine, haemoglobin, white cells and sodium, highest heart rate, lowest systolic pressure and oxygen saturation, counts of results and abnormal labs, medication and psychotropic orders, latest PHQ-9 and item 9, counts of suicidal-ideation and alcohol statements in notes.
+- **Features** (25, same definitions in every condition and cohort): age, sex, prior stays, hours observed, diagnosis counts and depression / alcohol / self-harm flags, last creatinine, haemoglobin, white cells and sodium, highest heart rate, lowest systolic pressure and oxygen saturation, counts of results and abnormal labs, medication and psychotropic orders, latest PHQ-9 and item 9, counts of suicidal-ideation and alcohol statements in notes.
 - **Three feature conditions**: `as_of` (only facts with `recorded_at` before the prediction time: RAHA); `event_time` (facts whose event happened before the prediction time, even if written down later); `no_filter` (every fact of the stay up to discharge: a typical retrospective extract).
 - **Models**: L2 logistic regression (C = 0.1), gradient-boosted trees (150 trees, depth 2), and a baseline that predicts the development prevalence for everyone.
 - **No peeking**: the test set is drawn before any model is fitted; missing values are filled with medians from the development set only; model settings were fixed before the test set was scored.
@@ -63,7 +63,7 @@ Facts each condition can see that were **not yet recorded** at the prediction ti
 | eICU | event_time | 10,832 | 2,465 | 151 | 349 |
 | eICU | no_filter | 13,055 | 386,036 | 25,520 | 369 |
 
-The event-time shortcut looks safe but still lets in thousands of diagnoses: MIMIC codes diagnoses at discharge, and eICU diagnoses are entered a median of about 22 hours after ICU admission.
+The event-time shortcut looks safe but still lets in thousands of diagnoses: MIMIC codes diagnoses at discharge, and in eICU half of all diagnosis entries, repeats included, are made more than 22 hours after ICU admission (the first entry of each diagnosis in a stay has a median of 1.6 hours, and 10% come after 24 hours).
 
 ## 6. The leakage experiment: results
 
@@ -96,10 +96,12 @@ Brier score on what was known (lower is better): as-of models 0.067 in cross-val
 How to read it:
 
 1. **Leakage is real, large and survives a test on unseen hospitals.** In eICU the unfiltered model reports about 0.83 in cross-validation and 0.90 on new hospitals, but on what was known at 24 hours it scores 0.70 and 0.77. The gap of 0.126 has an interval that excludes zero in both. A team that reported 0.90 would promise far more than the model delivers.
-2. **The leaky model is the "best" model on paper**, so model selection on unfiltered data picks the wrong model.
-3. **With RAHA's as-of features, the test score is the deployment score**, and the honest model is useful in eICU (AUROC about 0.75 to 0.80, well calibrated, Brier slightly better than the baseline).
-4. **Honest limit: MIMIC is too small.** With 75 development patients, models are near chance and intervals are wide; the MIMIC gap is significant in cross-validation only. That is why the 1,841-patient eICU cohort was added. The eICU test set has only 18 deaths, so its intervals are wide too.
+2. **The leaky model is the "best" model on paper**, so its test score overstates what it will do in use. The as-of filter gives an honest score; it does not reliably give a better model (on the locked eICU test set, logistic regression trained on unfiltered data scores 0.815 on what was known, against 0.778 for the as-of version, with wide overlapping intervals).
+3. **With RAHA's as-of features, the test score is the deployment score** by design, and the honest model is useful in eICU (AUROC about 0.75 to 0.80, well calibrated, Brier slightly better than the baseline).
+4. **Honest limit: MIMIC is too small.** With 75 development patients, models are near chance and intervals are wide; the MIMIC gap is significant in cross-validation only. That is why the eICU cohort (1,621 patients analysed) was added. The eICU test set has only 18 deaths, so its intervals are wide too.
 5. **This is not a psychiatric crisis model.** The outcomes are real ICU and hospital outcomes; the psychiatric text and scores are real but attached by rule. The experiment tests the architecture.
+
+**Re-running it.** `evaluate.py` does not reproduce these figures to the last digit. Lab results that share a timestamp have no fixed order, and scikit-learn versions differ slightly. In re-runs with scikit-learn 1.8.0 and 1.9.1, eICU AUROCs moved by at most 0.007 and no conclusion changed.
 
 ## 7. Database tests (18, all passing)
 

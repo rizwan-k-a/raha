@@ -91,7 +91,7 @@ export function Results() {
           <div className="rows small">
             <div>These are open demo subsets: 100 MIMIC-IV patients and about 1,600 eICU patients. They are enough to show the leakage effect, not to claim a clinical model.</div>
             <div>The outcomes are hospital outcomes (death, readmission), not suicide or self-harm. Real psychiatric outcomes are rare and are not in open data.</div>
-            <div>Documents for real stays are linked by a stated rule from MTSamples and Counsel Chat, because the demos hold no notes. They are labelled as linked wherever they appear.</div>
+            <div>Documents for real stays are linked by a stated rule from MTSamples and Counsel Chat, because the demos hold no notes. The 2,449 notes reuse 572 MTSamples entries (514 distinct texts), and note and statement times are simulated. They are labelled as linked wherever they appear.</div>
             <div>The five authored Indian cases are for the walk-through only. They have no outcome and no split, so no model ever sees them.</div>
           </div>
           <div className="notice gold" style={{ marginTop: "var(--s2)" }}><CircleAlert size={16} /><div>Not for clinical use. A research prototype for a final-year review.</div></div>

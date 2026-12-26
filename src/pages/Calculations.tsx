@@ -197,7 +197,7 @@ rpt.recording_lag, per dataset × origin × test with at least 50 results:
     inputs: ["loom.observations.event_time", "loom.observations.recorded_at", "loom.observations.recording_lag_min", "MIMIC: charttime → event_time, storetime → recorded_at", "eICU: nursingchartoffset / nursingchartentryoffset; labresultoffset / labresultrevisedoffset"],
     source: ["database/sql/03_loom.sql · generated column", "database/sql/06_reporting.sql · rpt.recording_lag, rpt.recording_lag_buckets", "notebooks/02_temporal_loom_as_of.ipynb"],
     why: "It shows on real data that event time and recorded time differ, which is the whole reason an as-of filter is needed.",
-    staticNote: <>Last local build (database/README.md, “Prove each claim”): MIMIC labs stored a median of 65 minutes after the sample (90th percentile 3 hours); eICU vitals 90th percentile 72 minutes; MIMIC diagnoses only at discharge; eICU diagnoses a median of about 22 hours after ICU admission. rpt.recording_lag is not exposed to the browser.</>,
+    staticNote: <>Last local build (database/README.md, “Prove each claim”): MIMIC labs stored a median of 65 minutes after the sample (90th percentile 3 hours); eICU vitals 90th percentile 72 minutes; MIMIC diagnoses only at discharge; half of all eICU diagnosis entries, repeats included, more than 22 hours after ICU admission (first entry of each diagnosis in a stay: median 1.6 hours). rpt.recording_lag is not exposed to the browser.</>,
     needsStay: true,
     live: ({ ex }) => {
       if (!ex) return null;
@@ -686,7 +686,7 @@ function OverviewSections({ ov, ex, exPicker }: { ov: Overview; ex: Example | nu
           <tbody>{LEAK_AUDIT.map((r) => <tr key={r[0] + r[1]}><th scope="row">{r[0]}</th><td><code>{r[1]}</code></td>{r.slice(2).map((v, i) => <td className="num" key={i}>{v}</td>)}</tr>)}</tbody>
         </table>
       </div>
-      <p className="calc-prose small">The event-time shortcut looks safe but still lets in thousands of diagnoses: MIMIC codes diagnoses at discharge, and eICU diagnoses are entered a median of about 22 hours after ICU admission.{ex && <> Live, for stay <code>{ex.stay.encounter_id}</code>: the shortcut shows {n0(ex.leaked)} not-yet-recorded facts (see Leak count above).</>}</p>
+      <p className="calc-prose small">The event-time shortcut looks safe but still lets in thousands of diagnoses: MIMIC codes diagnoses at discharge, and in eICU half of all diagnosis entries, repeats included, are made more than 22 hours after ICU admission (the first entry of each diagnosis in a stay has a median of 1.6 hours, and 10% come after 24 hours).{ex && <> Live, for stay <code>{ex.stay.encounter_id}</code>: the shortcut shows {n0(ex.leaked)} not-yet-recorded facts (see Leak count above).</>}</p>
       <Source>Static: database/EXPLAINER.md §5 and notebooks/05_leakage_experiment.ipynb (rpt.leakage_audit). raha_overview does not return this table.</Source>
     </AdminSection>
 

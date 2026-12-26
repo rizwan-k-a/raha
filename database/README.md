@@ -22,7 +22,7 @@ Row counts after a build:
 | loom.diagnoses | 30,029 | sourced |
 | loom.observations | 811,946 labs and vital signs, each with two real times | sourced |
 | loom.medications | 90,520 | sourced |
-| loom.source_documents | 5,311 | 2,679 linked (MTSamples, Counsel Chat), 2,632 filled (AI summaries, addenda) |
+| loom.source_documents | 5,311 | 2,679 linked (2,449 notes reusing 572 MTSamples entries, 514 distinct texts, 230 Counsel Chat statements), 2,632 filled (AI summaries, addenda). The event and signing times of notes and statements are simulated |
 | loom.assessments | 1,301 | 1,064 PHQ-9 linked (NHANES), 237 GAD-7 filled |
 | loom.evidence_records | 5,475 | derived (rule-based extraction) |
 | loom.outcomes | 2,170 stays (275 MIMIC, 1,895 eICU) | derived from sourced data, never filled |
@@ -70,7 +70,7 @@ See [powerbi/POWERBI.md](powerbi/POWERBI.md). In short: Get Data, PostgreSQL dat
 
 | Claim | How to show it | Result after a build |
 | --- | --- | --- |
-| Event time and recorded time differ on real data | `SELECT * FROM rpt.recording_lag` | MIMIC labs are stored a median of 65 minutes after the sample (90th percentile 3 hours); eICU vitals 90th percentile 72 minutes after measurement; MIMIC diagnoses only at discharge, eICU diagnoses a median of 22 hours after ICU admission |
+| Event time and recorded time differ on real data | `SELECT * FROM rpt.recording_lag` | MIMIC labs are stored a median of 65 minutes after the sample (90th percentile 3 hours); eICU vitals 90th percentile 72 minutes after measurement; MIMIC diagnoses only at discharge, half of all eICU diagnosis entries, repeats included, more than 22 hours after ICU admission (first entry of each diagnosis in a stay: median 1.6 hours) |
 | As-of never shows the future | test `test_as_of_never_returns_future_rows` (every patient x 20 dates) | 0 rows leak |
 | The shortcut does leak | test `test_event_time_shortcut_does_leak` | Facts recorded after the prediction time are visible |
 | Exact rebuild of past states | `SELECT * FROM svault.verify_checkpoints()` | 7,764 of 7,764 checkpoints match exactly |
