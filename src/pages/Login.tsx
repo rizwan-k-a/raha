@@ -70,7 +70,7 @@ export function Login({ next }: { next: string }) {
       <LoomStream className="login-canvas" onWoven={() => setWoven(true)} />
       <div className="login-art-copy">
         <div className="before">
-          <p>Illustrative medical notes disagree about what happened, and when.</p>
+          <p>Medical notes disagree about what happened, and when.</p>
           <span>Many clocks, many versions, no single timeline.</span>
         </div>
         <div className="after">
@@ -82,13 +82,14 @@ export function Login({ next }: { next: string }) {
 
     <main className="login-panel">
       <button type="button" className="login-theme btn" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
-        {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}{theme === "dark" ? "Light" : "Dark"}
+        {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}<span>{theme === "dark" ? "Light" : "Dark"}</span>
       </button>
       <div className="login-card">
         <header className="login-head">
           <span className="login-mark"><Mark size={40} /></span>
           <h1>RAHA</h1>
-          <p>{SUBTITLE}</p>
+          <p className="login-purpose">Psychiatric risk prediction that uses only what was known at the time.</p>
+          <p className="login-title">{SUBTITLE}</p>
         </header>
 
         <section className="login-quick" aria-labelledby="login-quick-h">

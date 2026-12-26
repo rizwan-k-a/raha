@@ -347,15 +347,16 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
 
       // 5. Medical notes pin to individual source strands.
       const radius = Math.max(32, Math.min(46, w * 0.055));
-      const noteHeight = 28, noteRow = 32;
-      const noteBottom = h - (h < 500 ? 40 : 96);
-      const noteStart = h < 500
+      const compact = h < 500;
+      const noteHeight = compact ? 40 : 48, noteRow = noteHeight + (compact ? 6 : 10);
+      const noteBottom = h - (compact ? 40 : 96);
+      const noteStart = compact
         ? y0 - radius - noteHeight - 8 - noteRow
         : Math.min(y0 + radius + 8, noteBottom - noteHeight - noteRow);
-      const noteWidth = Math.min(220, w * (h < 500 ? 0.4 : 0.44));
+      const noteWidth = Math.min(264, w * (compact ? 0.46 : 0.44));
       const notePositions = fragments.map((fragment, i) => {
         const col = i % 2, row = Math.floor(i / 2);
-        const center = h < 500 ? (col ? 0.78 : 0.22) : (col ? 0.75 : 0.25);
+        const center = col ? 0.75 : 0.25;
         return {
           fragment,
           col,
@@ -481,25 +482,34 @@ export function LoomStream({ className, onWoven }: { className?: string; onWoven
       ctx.textBaseline = "middle";
       for (const { fragment, x, y } of notePositions) {
         const tone = c.tones[fragment.tone];
+        // A soft halo of the page color quiets the threads behind the card before its solid face is drawn.
+        ctx.globalAlpha = 0.72;
+        ctx.fillStyle = c.ground;
+        ctx.shadowColor = c.ground;
+        ctx.shadowBlur = 16 * dpr;
         ctx.beginPath();
-        ctx.roundRect(x, y, noteWidth, noteHeight, 5);
+        ctx.roundRect(x - 5, y - 5, noteWidth + 10, noteHeight + 10, 10);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.roundRect(x, y, noteWidth, noteHeight, 6);
         ctx.fillStyle = c.surface;
-        ctx.globalAlpha = 0.96;
+        ctx.globalAlpha = 1;
         ctx.fill();
         ctx.strokeStyle = tone;
-        ctx.lineWidth = 0.8;
-        ctx.globalAlpha = 0.68;
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.8;
         ctx.stroke();
         ctx.globalAlpha = 1;
         ctx.fillStyle = tone;
         ctx.beginPath();
-        ctx.arc(x + 8, y + 8, 2, 0, Math.PI * 2);
+        ctx.arc(x + 13, y + noteHeight * 0.31, 2.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.font = `600 8px ${c.font}`;
+        ctx.font = `600 ${compact ? 10 : 11}px ${c.font}`;
         ctx.fillStyle = c.ink;
-        ctx.fillText(fragment.speaker, x + 14, y + 8);
-        ctx.font = `500 ${Math.max(9, Math.min(10, w / 40))}px ${c.font}`;
-        ctx.fillText(fragment.text, x + 7, y + 20, noteWidth - 14);
+        ctx.fillText(fragment.speaker, x + 21, y + noteHeight * 0.31);
+        ctx.font = `500 ${compact ? 12 : 15}px ${c.font}`;
+        ctx.fillText(fragment.text, x + 10, y + noteHeight * 0.69, noteWidth - 20);
       }
 
       ctx.globalAlpha = 1;
