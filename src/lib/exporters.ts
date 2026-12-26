@@ -3,7 +3,7 @@
 import type { Cell, ExportDoc, ExportFormat, ExportTable } from "./export-types";
 import type { Cell as XlsxCell, FileContent, Row as XlsxRow, Sheet as XlsxSheet } from "write-excel-file/browser";
 
-export const EXPORT_FOOTER = "RAHA · research demonstrator · not for clinical use";
+export const EXPORT_FOOTER = "RAHA · not for clinical use";
 const EXT: Record<Exclude<ExportFormat, "print">, string> = { pdf: "pdf", xlsx: "xlsx", docx: "docx" };
 
 // ---------------------------------------------------------------- shared helpers

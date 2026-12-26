@@ -1,13 +1,13 @@
-# RAHA: Record Attribution and Health Architecture
+# RAHA: Record Attribution and Health Architecture for Trustworthy, Temporally Aware Psychiatric Risk Prediction Using Provenance-Preserving Clinical Records
 
 RAHA is a patient record that keeps **two clocks for every fact** (when it happened and when the system learned it), says **who said each statement** (clinician, patient, family or AI), and seals **every write in a hash chain**. Because models and screens read the record only "as of" a moment, a risk score that looks good in testing is the score it would get in real use.
 
-- **Live app:** [RAHA · Record Attribution and Health Architecture](https://raha-rz.vercel.app/)
+- **Live app:** [raha-rz.vercel.app](https://raha-rz.vercel.app/)
 - **Data:** 1,941 real patients (MIMIC-IV demo and eICU demo, 187 hospitals) plus 5 authored Indian demo cases, in PostgreSQL on Supabase (Mumbai)
 - **What every score and test means:** [`database/EXPLAINER.md`](database/EXPLAINER.md)
 - **How the database is built:** [`database/README.md`](database/README.md)
 
-> Research demo on de-identified public data. Not for clinical use. Sign-in is a demo gate in the browser, not a security boundary: the database functions are publicly callable. Use demo data only; never enter real personal details.
+> Built on de-identified public data. Not for clinical use. Sign-in is a demo gate in the browser, not a security boundary: the database functions are publicly callable. Use demo data only; never enter real personal details.
 
 ## Using the app
 

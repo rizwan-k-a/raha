@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, Eye, EyeOff, LoaderCircle, Moon, ShieldCheck, 
 import { ACCOUNTS, canOpen, signIn, signInAs, type Account, type Session } from "../auth";
 import { toggleTheme, useTheme } from "../theme";
 import { LoomStream } from "../ui/LoomStream";
+import { SUBTITLE } from "../title";
 import { Mark } from "./Art";
 
 const GROUPS: { id: string; title: string; icon: LucideIcon; accounts: Account[] }[] = [
@@ -87,7 +88,7 @@ export function Login({ next }: { next: string }) {
         <header className="login-head">
           <span className="login-mark"><Mark size={40} /></span>
           <h1>RAHA</h1>
-          <p>Record Attribution and Health Architecture</p>
+          <p>{SUBTITLE}</p>
         </header>
 
         <section className="login-quick" aria-labelledby="login-quick-h">

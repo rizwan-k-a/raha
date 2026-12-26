@@ -9,6 +9,7 @@ import { Mark } from "./pages/Art";
 import { Login } from "./pages/Login";
 import { ACCOUNTS, canOpen, signOut, useSession, type Account, type AccountRole } from "./auth";
 import { toggleTheme, useTheme } from "./theme";
+import { FULL_TITLE } from "./title";
 
 const Landing = lazy(() => import("./pages/Landing").then((m) => ({ default: m.Landing })));
 const PatientPage = lazy(() => import("./pages/Patient").then((m) => ({ default: m.PatientPage })));
@@ -166,7 +167,7 @@ export default function App() {
   useEffect(() => {
     if (!session) return;
     const t = TITLES.find(([re]) => re.test(hash))?.[1];
-    document.title = t ? `${t} · RAHA` : "RAHA · Record Attribution and Health Architecture";
+    document.title = t ? `${t} · RAHA` : FULL_TITLE;
   }, [hash, session]);
 
   if (!session) return <Login next={hash} />;
